@@ -7,8 +7,9 @@ Owner: Økohaven (okohaven.dk). Keep the tone plain Danish, no jargon, always "s
 - Never put the Datafordeler key in any committed file. Live site: key lives in the Cloudflare Worker (`worker/`).
   In a Claude session it is in the env var `DATAFORDELER_API_KEY`.
 - No crop margins / dækningsbidrag in the public version: amounts are public support only.
-- Design: paper, ink and cadastral red (`--red`), lines instead of cards, Libre Caslon / Source Serif / IBM Plex Mono,
-  hatched SVG patterns on the map. Don't drift back to rounded cards and stat tiles.
+- Design (chosen by the owner): white cards on a light green-grey background, green `--accent` with a carrot-orange
+  highlight (`--carrot`), pill buttons, Archivo / IBM Plex Sans / IBM Plex Mono. The owner rejected an "old map /
+  paper and ink" look as old-fashioned – keep it modern and light.
 - Changes go on a branch with a pull request; `main` is what GitHub Pages serves.
 
 ## Yearly update (scheduled check: February, June, November)
