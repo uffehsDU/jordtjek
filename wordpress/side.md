@@ -30,20 +30,20 @@ Siden består af tre blokke: tekst, værktøjet (en **Brugerdefineret HTML**-blo
 ## Blok 2 – Brugerdefineret HTML (værktøjet)
 
 ```html
-<iframe id="jordtjek" src="https://jordtjek.okohaven.dk/" title="Jordtjek"
+<iframe id="jordtjek" src="https://uffehsdu.github.io/jordtjek/" title="Jordtjek"
   style="width:100%;border:0;min-height:1400px;display:block" loading="lazy"></iframe>
 <script>
   // Jordtjek reports its height, so the page scrolls as one page.
   window.addEventListener("message", function (e) {
-    if (e.origin === "https://jordtjek.okohaven.dk" && e.data && e.data.jordtjekHeight) {
+    if ((e.origin === "https://uffehsdu.github.io" || e.origin === "https://jordtjek.okohaven.dk") && e.data && e.data.jordtjekHeight) {
       document.getElementById("jordtjek").style.height = (e.data.jordtjekHeight + 20) + "px";
     }
   });
 </script>
 ```
 
-Et link som `https://okohaven.dk/jordtjek/?q=...` virker ikke direkte i rammen. Del i stedet
-`https://jordtjek.okohaven.dk/?q=Mølgårdvej 28, 7173 Vonge`, som åbner på adressen.
+Værktøjet ligger på GitHub Pages (`https://uffehsdu.github.io/jordtjek/`). Får I senere adressen
+`jordtjek.okohaven.dk` (se `CHROME.md`, del B), skift `src` til den.
 
 ## Blok 3 – tekst (under værktøjet)
 

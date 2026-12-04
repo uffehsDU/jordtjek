@@ -10,7 +10,7 @@ Jordtjek giver et skøn, ikke en garanti. Det er et udgangspunkt for en snak med
 
 | Part | Where | What |
 |---|---|---|
-| The tool | `index.html` (+ `config.js`, `lib/`), served by GitHub Pages at `jordtjek.okohaven.dk` | One static page. No build step. |
+| The tool | `index.html` (+ `config.js`, `lib/`), served by GitHub Pages at `uffehsdu.github.io/jordtjek` (later `jordtjek.okohaven.dk`) | One static page. No build step. |
 | Key proxy | `worker/` – a Cloudflare Worker | Holds the Datafordeler key so it never reaches the browser |
 | Page on the shop | `okohaven.dk/jordtjek` – a WordPress page, text in `wordpress/side.md` | Intro text for search engines + the tool in a frame |
 | Demo | `tools/build_artifact.py` | Builds an offline version with recorded data for a Claude artifact |
@@ -23,9 +23,11 @@ addresses, parcels, properties and companies from Datafordeleren (`graphql.dataf
 1. **Proxy:** follow `worker/README.md`, then put the worker's address in `config.js`.
 2. **GitHub Pages:** the repo must be public on a free GitHub plan (it holds no secrets).
    Settings → Pages → Deploy from branch → `main`, folder `/`.
-3. **Domain:** at okohaven.dk's DNS provider add a CNAME record `jordtjek` → `uffehsdu.github.io`.
+3. **Domain (optional):** at Simply.com (okohaven.dk's host) add a CNAME record `jordtjek` → `uffehsdu.github.io`.
    Then Settings → Pages → Custom domain → `jordtjek.okohaven.dk` and tick *Enforce HTTPS*.
 4. **WordPress page:** create `okohaven.dk/jordtjek` from `wordpress/side.md`.
+
+Step-by-step prompts for doing 1, 3 and 4 with Claude in Chrome: `CHROME.md`.
 
 ## Run locally
 

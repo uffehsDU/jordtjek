@@ -11,7 +11,7 @@ const QUERIES = new Set([
   "MAT_Jordstykke", "MAT_SamletFastEjendom",
   "CVR_Adressering", "CVR_Virksomhed", "CVR_Navn", "CVR_Branche",
 ]);
-const DEFAULT_ORIGINS = "https://jordtjek.okohaven.dk,https://okohaven.dk,https://www.okohaven.dk";
+const DEFAULT_ORIGINS = "https://uffehsdu.github.io,https://jordtjek.okohaven.dk,https://okohaven.dk,https://www.okohaven.dk";
 
 export default {
   async fetch(request, env) {
