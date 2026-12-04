@@ -519,6 +519,7 @@ async function loadByAddress(text){
   const J = JSON.stringify, now = J(new Date().toISOString());
   const street = text.split(",")[0].trim();
   const post = (text.match(/\b(\d{4})\b(?!.*\d{4})/)||[])[1];
+  if(!/\d/.test(street) || street.length < 4){ setStatus("Skriv vejnavn og husnummer, fx “Mølgårdvej 28, 7173 Vonge”."); return; }
   setStatus("Slår adressen op …");
   const d = await gql("DAR",`{ DAR_Husnummer(first:100, virkningstid:${now}, where:{ adgangsadressebetegnelse:{startsWith:${J(street)}} }){ nodes { id_lokalId adgangsadressebetegnelse jordstykke registreringTil virkningTil } } }`);
   let hits = d.DAR_Husnummer.nodes.filter(current).filter(n=>n.jordstykke);

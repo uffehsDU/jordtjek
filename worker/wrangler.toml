@@ -1,3 +1,12 @@
 name = "jordtjek-api"
 main = "worker.js"
 compatibility_date = "2026-11-01"
+
+# Rate limit: at most 60 lookups a minute per visitor (IP address).
+# One address check uses about 8 lookups, so this allows about 7 addresses a minute.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 60
+  period = 60
