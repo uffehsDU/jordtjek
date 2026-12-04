@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jordtjek – hvad kan jorden give?</title>
+<meta name="description" content="Skriv adressen på en landejendom og se, hvilken offentlig støtte jorden kan give – især hvis du vil dyrke grønt, frugt og bær. Et gratis skøn fra Økohaven.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+/* Jordtjek: paper, ink and the red-brown of old Danish cadastral maps. Lines instead of boxes. */
+:root{
+  --paper:#f3eee2; --paper2:#ebe3cf; --ink:#221f19; --muted:#6b6455; --rule:#22201a; --hair:#c9bfa8;
+  --red:#9a3a22; --olive:#4f5d2a; --ochre:#a87a22; --good:#3f6a2a; --bad:#9a3a22;
+  --head:"Libre Caslon Text",Georgia,serif; --body:"Source Serif 4",Georgia,serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;padding:0 max(18px,env(safe-area-inset-left)) 80px;
+  background:var(--paper) radial-gradient(ellipse at 30% 0%,#f8f4ea 0,transparent 60%)}
+.wrap{max-width:1180px;margin:0 auto}
+a{color:var(--red);text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+/* masthead */
+.mast{border-bottom:3px double var(--rule);padding:18px 0 22px;margin-bottom:8px}
+.mast .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule);padding-bottom:8px}
+.mast .top b{color:var(--red);font-weight:600}
+.brand{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin-top:22px}
+.brand .word{font-family:var(--head);font-weight:700;font-size:clamp(2.8rem,8vw,5.2rem);line-height:.9;letter-spacing:-.01em}
+.brand .word span{color:var(--red)}
+.brand .tagline{font-family:var(--head);font-style:italic;font-size:clamp(1.2rem,2.6vw,1.7rem);color:var(--muted)}
+.lead{max-width:62ch;font-size:1.08rem;margin:16px 0 0}
+.stamp{display:inline-block;border:1.5px solid var(--red);color:var(--red);font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;padding:2px 8px;transform:rotate(-2deg);margin-left:4px}
+
+/* sections */
+section{padding:26px 0;border-bottom:1px solid var(--rule)}
+.sh{display:flex;align-items:baseline;gap:14px;margin:0 0 14px}
+.sh .no{font-family:var(--mono);font-size:.78rem;color:var(--red);letter-spacing:.06em}
+h2{font-family:var(--head);font-weight:700;font-size:1.55rem;line-height:1.15;margin:0}
+h3{font-family:var(--mono);font-size:.72rem;font-weight:500;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:18px 0 6px;border-bottom:1px solid var(--hair);padding-bottom:4px}
+p{margin:0 0 .6em}
+.muted,.status{color:var(--muted)}
+.status{font-family:var(--mono);font-size:.8rem;min-height:1.2em;margin:0}
+.small{font-size:.88rem}
+
+/* inputs */
+.search{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label.f{display:grid;gap:4px;font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+input,select{font:inherit;font-family:var(--mono);font-size:.95rem;background:#fbf8f1;color:var(--ink);border:1px solid var(--rule);border-radius:0;padding:9px 10px}
+#q{width:min(30rem,100%)}
+input[type=number]{width:6.5rem;text-align:right}
+input[type=checkbox]{accent-color:var(--red);width:16px;height:16px}
+button{font-family:var(--mono);font-size:.78rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:0;padding:10px 16px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button.ghost:hover{background:var(--paper2)}
+button:disabled{opacity:.5;cursor:wait}
+.chk{display:flex;gap:8px;align-items:center;font-size:.95rem}
+
+/* map + ledger */
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+#map{height:540px;border:1px solid var(--rule);
+  background-color:#eee8d8;background-image:linear-gradient(#d9cfb8 1px,transparent 1px),linear-gradient(90deg,#d9cfb8 1px,transparent 1px);background-size:40px 40px}
+#map .leaflet-tile-pane{filter:grayscale(1) sepia(.35) contrast(.9) brightness(1.06);opacity:.85}
+.leaflet-container{font-family:var(--mono)}
+.leaflet-control-attribution{background:rgba(243,238,226,.85)!important;font-size:10px}
+.leaflet-bar a{border-radius:0!important;color:var(--ink)}
+.leaflet-bar{border-radius:0!important;border:1px solid var(--rule)!important;box-shadow:none!important}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-top:10px}
+.legend span{display:flex;gap:6px;align-items:center}
+.sw{display:inline-block;width:16px;height:12px;border:1px solid var(--ink)}
+.sw.omd{background:#d8d0a6}
+.sw.gr{background:repeating-linear-gradient(45deg,#4f5d2a 0 1px,transparent 1px 5px)}
+.sw.pg{background:repeating-linear-gradient(45deg,#4f5d2a 0 1px,transparent 1px 5px),repeating-linear-gradient(-45deg,#4f5d2a 0 1px,transparent 1px 5px)}
+.sw.nat{background:radial-gradient(#3f6a2a 1px,transparent 1.5px) 0 0/5px 5px}
+.sw.free{background:repeating-linear-gradient(45deg,#9a3a22 0 1px,transparent 1px 4px);border-color:#9a3a22;border-style:dashed}
+.sw.prop{border:2px dashed var(--red);background:transparent}
+.layers{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-top:6px}
+.layers label{display:flex;gap:5px;align-items:center}
+
+.ledger{display:grid}
+.line{display:flex;align-items:baseline;gap:8px;padding:5px 0}
+.line .k{flex:0 1 auto}
+.line .dots{flex:1 1 auto;border-bottom:1px dotted var(--muted);transform:translateY(-4px);min-width:12px}
+.line .v{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.line.sum{border-top:1px solid var(--rule);margin-top:4px;padding-top:8px;font-weight:600}
+.line.sum .v{font-size:1.05rem}
+.line.big .v{font-family:var(--head);font-size:1.9rem;font-weight:700;color:var(--red)}
+.line.sub{font-size:.85rem;color:var(--muted);padding:0 0 4px}
+.line.off{opacity:.45}
+.line .why{display:block;font-size:.82rem;color:var(--muted)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 7.5rem 7.5rem;gap:0 12px;align-items:baseline}
+.cols>div{padding:5px 0;border-bottom:1px dotted var(--hair)}
+.cols .hd{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);border-bottom:1px solid var(--rule)}
+.cols .n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cols .tot{border-top:1px solid var(--rule);border-bottom:3px double var(--rule);font-weight:600}
+.cols .why{grid-column:1/-1;font-size:.82rem;color:var(--muted);border-bottom:1px dotted var(--hair);padding:0 0 6px;margin-top:-4px}
+@media (max-width:560px){.cols{grid-template-columns:minmax(0,1fr) 6rem 6rem;font-size:.9rem}}
+
+.pos{color:var(--good)} .neg{color:var(--bad)}
+
+/* property + companies */
+#addrInfo:empty{display:none}
+#addrInfo{margin-top:18px;border-top:1px solid var(--hair);padding-top:12px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--rule);margin:10px 0}
+.facts>div{padding:10px 12px;border-right:1px solid var(--rule)}
+.facts>div:last-child{border-right:0}
+.facts .k{font-family:var(--mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.facts .v{font-family:var(--head);font-size:1.35rem;font-weight:700}
+@media (max-width:620px){.facts{grid-template-columns:minmax(0,1fr)}.facts>div{border-right:0;border-bottom:1px solid var(--rule)}}
+.firm{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px dotted var(--hair)}
+
+/* the growing plan */
+.plan{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:28px;align-items:start}
+@media (max-width:900px){.plan{grid-template-columns:minmax(0,1fr)}}
+.plan .inputs{display:grid;gap:12px;border:1px solid var(--rule);padding:16px;background:#f8f4ea}
+.plan .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.plan .row label{font-size:.98rem}
+.plan .row .u{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin-left:4px}
+.callout{border-left:3px solid var(--red);padding:2px 0 2px 14px;margin:14px 0 0;font-size:.95rem}
+.once{border:1px solid var(--rule);padding:14px 16px;margin-top:16px;background:#f8f4ea}
+.once .amt{font-family:var(--head);font-weight:700;font-size:1.5rem;color:var(--red)}
+
+/* options catalogue */
+.tier{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--red);margin:22px 0 2px}
+.opt{padding:12px 0;border-bottom:1px dotted var(--hair);display:grid;gap:4px}
+.opt .top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between}
+.opt h4{font-family:var(--head);font-size:1.15rem;margin:0}
+.opt .amt{font-family:var(--mono);font-weight:600;white-space:nowrap}
+.opt .fit{font-family:var(--mono);font-size:.8rem}
+.opt .fit.ok{color:var(--good)} .opt .fit.no{color:var(--bad)} .opt .fit.maybe{color:var(--muted)}
+.opt ul{margin:4px 0 0 18px;padding:0;font-size:.92rem}
+details summary{cursor:pointer;font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+details[open] summary{margin-bottom:6px}
+.opt.hl{background:linear-gradient(90deg,rgba(154,58,34,.07),transparent 70%);padding-left:10px;border-left:3px solid var(--red)}
+
+/* tables */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px dotted var(--hair);vertical-align:top}
+th{font-family:var(--mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:500;white-space:nowrap;border-bottom:1px solid var(--rule)}
+td.n{font-family:var(--mono);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.sel td{background:rgba(154,58,34,.08)}
+#rows tr{cursor:pointer}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-family:var(--mono);font-size:.66rem;padding:1px 5px;border:1px solid var(--hair);color:var(--muted);white-space:nowrap}
+.tag.on{border-color:var(--olive);color:var(--olive)}
+.tag.hi{border-color:var(--red);color:var(--red)}
+
+.notes{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:.95rem}
+.disclaimer{border:1.5px solid var(--red);padding:14px 18px;margin-top:8px;max-width:80ch}
+.disclaimer b{color:var(--red)}
+footer{padding:30px 0 0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px}
+@media (max-width:800px){footer{grid-template-columns:minmax(0,1fr)}}
+footer .shop{border:1px solid var(--rule);padding:18px;background:#f8f4ea}
+footer .shop h2{font-size:1.3rem;margin-bottom:6px}
+.colophon{font-family:var(--mono);font-size:.72rem;color:var(--muted);line-height:1.6}
+.keyrow[hidden]{display:none}
+
+@media print{
+  body{background:#fff;font-size:12pt;padding:0}
+  .noprint,.leaflet-control-container,#q,.search button,.layers,details:not([open]),footer .shop{display:none!important}
+  section{break-inside:avoid;padding:12px 0}
+  #map{height:330px}
+  .grid,.plan{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <div class="top"><span><b>Beta</b> · Skøn, ikke garanti · Satser for ansøgningsåret 2026</span><span>Et værktøj fra <a href="https://okohaven.dk" target="_top">Økohaven</a></span></div>
+  <div class="brand"><div class="word">Jord<span>tjek</span></div><div class="tagline">Hvad kan jorden give?</div></div>
+  <p class="lead">Overvejer du at købe, leje eller starte et lille landbrug? Skriv adressen eller CVR-nummeret og se, hvilken offentlig støtte jorden kan give – især hvis du vil dyrke <b>grønt, frugt og bær</b>.</p>
+  <p class="small muted" style="margin-top:8px">Danmark skal dyrke mere selv. Jordtjek er et udgangspunkt for snakken med sælger, bank eller konsulent – ikke en garanti. <a href="#forbehold">Læs forbeholdene</a>.</p>
+</header>
+
+<section>
+  <div class="sh"><span class="no">1</span><h2>Find jorden</h2></div>
+  <form class="search" id="aform">
+    <label class="f" for="q">Adresse eller CVR-nummer<input id="q" placeholder="Fx Mølgårdvej 28, 7173 Vonge" autocomplete="street-address" list="qList"></label>
+    <label class="f keyrow" for="dfKey" id="keyRow" hidden>Datafordeler-nøgle<input id="dfKey" type="password" size="14" autocomplete="off" spellcheck="false"></label>
+    <button id="goAdr" type="submit">Tjek jorden</button>
+    <button id="clear" type="button" class="ghost">Ryd</button>
+    <datalist id="qList"></datalist>
+  </form>
+  <p class="status" id="status" style="margin-top:10px">Du kan også zoome ind og klikke på en mark på kortet – eller springe direkte til <a href="#plan">regnestykket for grønt, frugt og bær</a>.</p>
+  <div id="addrInfo"></div>
+</section>
+
+<section>
+  <div class="grid">
+    <div>
+      <div id="map" role="region" aria-label="Kort over markerne"></div>
+      <div class="legend">
+        <span><i class="sw omd"></i>Omdrift</span><span><i class="sw gr"></i>Græs</span><span><i class="sw pg"></i>Permanent græs</span>
+        <span><i class="sw nat"></i>Natur</span><span><i class="sw free"></i>Ikke anmeldt jord</span><span><i class="sw prop"></i>Ejendommens skel</span>
+      </div>
+      <div class="layers noprint">
+        <label><input type="checkbox" id="lyrMarker" checked>Alle marker 2026</label>
+        <label><input type="checkbox" id="lyrToerv">Tørverig lavbund</label>
+        <label><input type="checkbox" id="lyrVaad">Vådområdepotentiale</label>
+        <label><input type="checkbox" id="lyrP3">§3-natur</label>
+        <label><input type="checkbox" id="lyrPE">Permanent ekstensivering</label>
+      </div>
+    </div>
+    <div>
+      <div class="sh"><span class="no">2</span><h2>Jorden i dag</h2></div>
+      <div class="ledger" id="ledger">
+        <div class="line"><span class="k">Marker med i beregningen</span><span class="dots"></span><span class="v" id="sN">–</span></div>
+        <div class="line"><span class="k">Heraf i zone for permanent ekstensivering</span><span class="dots"></span><span class="v" id="sPerm">–</span></div>
+        <div class="line big"><span class="k">Støtte i dag, pr. år</span><span class="dots"></span><span class="v" id="sSup">–</span></div>
+        <div class="line sub"><span class="k">Med den nuværende drift og de ordninger markerne er tilmeldt.</span></div>
+      </div>
+      <div id="detail"><p class="status">Klik på en mark for at tage den med eller ud – fx hvis du kun køber en del af jorden. Klik på en række i tabellen nedenfor for detaljer.</p></div>
+      <div class="search noprint" style="margin-top:12px"><button type="button" class="ghost" id="allOn">Tag alle med</button><button type="button" class="ghost" id="allOff">Fravælg alle</button><button type="button" class="ghost" id="print">Udskriv</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="plan">
+  <div class="sh"><span class="no">3</span><h2>Hvis du dyrkede grønt, frugt og bær</h2></div>
+  <p style="max-width:70ch">Fordel jorden og se, hvilken støtte den kunne give med din drift. Arealet hentes fra de marker, du har valgt ovenfor – eller skriv selv antal hektar, hvis du ikke har en adresse endnu.</p>
+  <div class="plan">
+    <form class="inputs" id="pform" onsubmit="return false">
+      <div class="row"><label for="pBase">Jord i alt</label><span><input id="pBase" type="number" min="0" step="0.1" value="5"><span class="u">ha</span></span></div>
+      <div class="row"><label for="pVeg">Heraf grøntsager</label><span><input id="pVeg" type="number" min="0" step="0.1" value="2"><span class="u">ha</span></span></div>
+      <div class="row"><label for="pFruit">Heraf frugt og bær</label><span><input id="pFruit" type="number" min="0" step="0.1" value="1"><span class="u">ha</span></span></div>
+      <div class="row"><span class="muted">Resten: græs, afgræsning eller grøngødning</span><span class="v" style="font-family:var(--mono)" id="pRest">2,0 ha</span></div>
+      <div class="row"><label for="pOrg">Drift</label><select id="pOrg"><option value="conv">Lægger om til økologi</option><option value="org">Allerede økologisk</option><option value="no">Konventionel</option></select></div>
+      <label class="chk"><input type="checkbox" id="pYoung"> Jeg er under 41 år og har relevant uddannelse eller erfaring</label>
+      <div class="row" id="pHoursRow"><label for="pHours">Forventet arbejde</label><select id="pHours"><option value="full">Fuld tid (mindst 1.665 timer/år)</option><option value="part">Deltid (830–1.665 timer/år)</option></select></div>
+    </form>
+    <div>
+      <div class="cols" id="planOut"></div>
+      <div id="planNotes"></div>
+    </div>
+  </div>
+</section>
+
+<section id="optsPanel">
+  <div class="sh"><span class="no">4</span><h2>Alle ordninger – fra lille til stor indsats</h2></div>
+  <p class="small muted" style="max-width:75ch">Alle offentlige arealordninger på én side, med skøn for de valgte marker. Kortet kan ikke se alle krav – brug linket til den officielle vejledning, før du søger.</p>
+  <div id="opts"><p class="status">Vises når der er valgt jord.</p></div>
+</section>
+
+<section>
+  <div class="sh"><span class="no">5</span><h2>Markerne</h2></div>
+  <div class="tw"><table>
+    <thead><tr><th>Med</th><th>Mark</th><th>Afgrøde 2026</th><th>Ha</th><th>Tilmeldt i dag</th><th>Støtte i dag, kr/år</th><th>Kortlag</th><th>Kan også søge</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="8" class="status">Ingen marker valgt endnu.</td></tr></tbody>
+  </table></div>
+  <details style="margin-top:14px"><summary>Varieret planteproduktion – tjek af markerne</summary><div id="vpp"></div></details>
+  <details style="margin-top:8px" class="noprint"><summary>Forudsætninger</summary>
+    <div class="search" id="assume" style="margin-top:8px">
+      <label class="f" for="tenure">Jorden er<select id="tenure"><option value="own">Ejet</option><option value="rent">Forpagtet</option></select></label>
+      <label class="f" for="brakEkst">Brak får midlertidig ekstensivering i dag<select id="brakEkst"><option value="0">Nej</option><option value="1">Ja</option></select></label>
+    </div>
+  </details>
+</section>
+
+<section id="forbehold">
+  <div class="sh"><span class="no">6</span><h2>Forbehold</h2></div>
+  <div class="disclaimer">
+    <p><b>Jordtjek giver et skøn – ikke en garanti.</b> Tallene bygger på offentlige kort og Landbrugsstyrelsens satser for 2026. Din egen støtte afhænger af, hvad du søger, hvordan du dyrker, og myndighedernes afgørelse – og der kan være individuelle forskelle, som et kort ikke kan se.</p>
+    <p style="margin:0">Brug det som udgangspunkt for en snak med en konsulent, banken eller sælgeren. Vi anbefaler, at du får rådgivning, før du køber jord eller søger tilskud.</p>
+  </div>
+  <h3>Hvad beregningen ikke ved</h3>
+  <ul class="notes">
+    <li>Beløbene er offentlig støtte. Indtægten fra det, du dyrker og sælger, er ikke regnet med – den er for grønt, frugt og bær normalt langt større end støtten.</li>
+    <li>Tilmeldinger findes ved at sammenligne markens omrids med de offentlige kortlag. Midlertidig ekstensivering er ikke offentliggjort, så brak kan vælges som tilmeldt under Forudsætninger. Økologi er fra 2025-kortet.</li>
+    <li>Ikke anmeldt jord er fundet ud fra markblokkene og regnet som om den blev søgt med grundbetaling. Kortet kan ikke se træer, krat eller våd jord.</li>
+    <li>Om jorden er ejet eller forpagtet står ikke i de offentlige kort. Kun ejeren kan søge varige omlægninger, og 5-årige tilsagn kræver, at forpagtningen løber længe nok.</li>
+    <li>Naturpleje kræver dyr, hegn eller maskiner. Den udgift er ikke trukket fra.</li>
+    <li>Varige omlægninger tinglyses og sænker jordens handelsværdi. De vises derfor kun som engangsbeløb.</li>
+  </ul>
+  <details style="margin-top:14px"><summary>Ordninger Jordtjek ikke regner på</summary>
+    <div class="tw"><table><thead><tr><th>Ordning</th><th>Hvorfor ikke regnet</th></tr></thead><tbody>
+      <tr><td>Økologisk N-reduktionstillæg</td><td>Kræver en gødningsplan med lav kvælstoftilførsel. Sats i tabellen nedenfor.</td></tr>
+      <tr><td><a href="https://lbst.dk/tilskud/tilskudsguide/2023-og-senere/tilskud-til-producentorganisationer-for-frugt-og-groent" target="_blank" rel="noopener">Producentorganisationer for frugt og grønt</a></td><td>Gælder medlemmer af en godkendt producentorganisation.</td></tr>
+      <tr><td>Ø-støtte</td><td>Kun for små øer.</td></tr>
+      <tr><td><a href="https://www.lbst.dk/tilskud/tilskudsguide/2023-og-senere/rydning-og-forberedelse-til-afgraesning-2026" target="_blank" rel="noopener">Rydning og forberedelse til afgræsning</a></td><td>Projekttilskud til hegn og rydning.</td></tr>
+      <tr><td><a href="https://www.lbst.dk/tilskud/tilskudsguide/2023-og-senere/vaadomraader-og-lavbundsprojekter-2026" target="_blank" rel="noopener">Vådområder og lavbundsprojekter</a></td><td>Projekter via kommunen med individuel erstatning eller jordfordeling.</td></tr>
+      <tr><td><a href="https://www.lbst.dk/tilskud/tilskudsguide/2023-og-senere/miljoe-og-klimateknologi-2026" target="_blank" rel="noopener">Miljø- og klimateknologi</a> og andre investeringstilskud</td><td>Tilskud til investeringer, ikke knyttet til den enkelte mark.</td></tr>
+      <tr><td>Målrettet kvælstofregulering og ældre tilsagn</td><td>Fremgår af ejendommens egne papirer.</td></tr>
+    </tbody></table></div>
+  </details>
+  <details style="margin-top:8px"><summary>Satser og kilder</summary>
+    <div class="tw"><table><thead><tr><th>Ordning</th><th>Sats</th><th>Kilde</th></tr></thead><tbody id="rates"></tbody></table></div>
+  </details>
+</section>
+
+<footer>
+  <div class="shop noprint">
+    <h2>Skal du i gang?</h2>
+    <p>Økohaven sælger frø, redskaber og kasser til dig, der vil dyrke selv – i haven eller på marken.</p>
+    <p style="margin:0"><a href="https://okohaven.dk" target="_top">Se butikken på okohaven.dk →</a></p>
+  </div>
+  <div class="colophon">
+    Jordtjek er udviklet af Økohaven og er gratis at bruge. Data: Landbrugsstyrelsen / SGAV (marker, markblokke og kortlag 2026),
+    Datafordeleren (adresser, matrikler, ejendomme, CVR). Satser: SGAV, endelige satser for 2026.
+    Luftfoto © Esri. Beta – fejl og forslag modtages gerne.
+  </div>
+</footer>
+</div>
+
+<script src="config.js"></script>
+<script src="lib/leaflet.js"></script>
+<script src="lib/turf.min.js"></script>
+<script src="lib/proj4.js"></script>
+<script>
+"use strict";
+const CFG = Object.assign({api:"", key:"", tiles:true, examples:[], start:""}, window.JORDTJEK_CONFIG || {});
+const WFS = "https://geodata.fvm.dk/geoserver/ows", WMS = "https://geodata.fvm.dk/geoserver/wms";
+const SGAV = "https://www.sgav.dk/alle-nyheder/nyheder/2026/nov/se-tilskudssatserne-for-grundbetaling-bio-ordninger-og-stivelseskartofler-i-ansoegningsaaret-2026";
+const ETAB = "https://lbst.dk/tilskud/tilskudsguide/2023-og-senere/etableringsstoette-til-unge-landbrugere-2026";
+const PLEJE = "https://www.lbst.dk/tilskud/tilskudsguide/2023-og-senere/pleje-af-graes-og-naturarealer-2026";
+const PE = "https://vkst.dk/nyhed-permanent-ekstensivering-2026/";
+// Every rate in one place. Update each year when SGAV publishes the final rates (usually November).
+const RATES = {
+  grund:{v:1577.41,n:"Grundbetaling",u:"kr/ha/år",src:SGAV,s:"SGAV, endelige satser 2026"},
+  okoB:{v:1693.28,n:"Økologisk arealstøtte – basis",u:"kr/ha/år",src:SGAV,s:"SGAV, endelige satser 2026"},
+  okoO:{v:1982.03,n:"Økologisk arealstøtte – omlægningstillæg",u:"kr/ha/år",src:SGAV,s:"SGAV, endelige satser 2026"},
+  okoN:{v:717.50,n:"Økologisk arealstøtte – N-reduktionstillæg",u:"kr/ha/år",src:SGAV,s:"SGAV, endelige satser 2026"},
+  okoF:{v:4415.03,n:"Økologisk arealstøtte – frugt-/bærtillæg",u:"kr/ha/år",src:SGAV,s:"SGAV, endelige satser 2026"},
+  vpp:{v:771.40,n:"Varieret planteproduktion",u:"kr/ha/år",src:SGAV,s:"SGAV, endelige satser 2026"},
+  mkg:{v:1881.43,n:"Miljø- og klimavenligt græs",u:"kr/ha/år",src:SGAV,s:"SGAV, endelige satser 2026"},
+  ekst:{v:1828.73,n:"Midlertidig ekstensivering",u:"kr/ha/år",src:SGAV,s:"SGAV, endelige satser 2026"},
+  ekstT:{v:1956.64,n:"Midlertidig ekstensivering – lavbundstillæg",u:"kr/ha/år",src:SGAV,s:"SGAV, endelige satser 2026"},
+  kart:{v:216.57,n:"Koblet støtte til stivelseskartofler",u:"kr/ha/år",src:SGAV,s:"SGAV, endelige satser 2026"},
+  pleje:{v:1650,n:"Pleje af græs- og naturarealer, afgræsning, med grundbetaling",u:"kr/ha/år",src:PLEJE,s:"LBST, pleje af græs 2026"},
+  plejeS:{v:850,n:"Pleje af græs- og naturarealer, slæt, med grundbetaling",u:"kr/ha/år",src:PLEJE,s:"LBST, pleje af græs 2026"},
+  plejeU:{v:2600,n:"Pleje af græs- og naturarealer, afgræsning, uden grundbetaling",u:"kr/ha/år",src:PLEJE,s:"LBST, pleje af græs 2026"},
+  plejeUS:{v:1050,n:"Pleje af græs- og naturarealer, slæt, uden grundbetaling",u:"kr/ha/år",src:PLEJE,s:"LBST, pleje af græs 2026"},
+  etabF:{v:729000,n:"Etableringsstøtte til unge landbrugere og gartnere, fuld tid",u:"kr engang",src:ETAB,s:"LBST, etableringsstøtte 2026"},
+  etabD:{v:364500,n:"Etableringsstøtte til unge landbrugere og gartnere, deltid",u:"kr engang",src:ETAB,s:"LBST, etableringsstøtte 2026"},
+  peHiO:{v:82500,n:"Permanent ekstensivering, høj sats, omdrift",u:"kr/ha engang",src:PE,s:"VKST om permanent ekstensivering 2026"},
+  peHiP:{v:35500,n:"Permanent ekstensivering, høj sats, permanent græs",u:"kr/ha engang",src:PE,s:"VKST om permanent ekstensivering 2026"},
+  peLoO:{v:59500,n:"Permanent ekstensivering, lav sats, omdrift",u:"kr/ha engang",src:PE,s:"VKST om permanent ekstensivering 2026"},
+  peLoP:{v:27000,n:"Permanent ekstensivering, lav sats, permanent græs",u:"kr/ha engang",src:PE,s:"VKST om permanent ekstensivering 2026"},
+  skov:{v:75500,n:"Privat skovrejsning (90.500 ved urørt skov)",u:"kr/ha engang",src:"https://www.sgav.dk/alle-nyheder/nyheder/2026/sep/nu-kan-du-soege-tilskud-til-privat-skovrejsning-2026",s:"SGAV, privat skovrejsning 2026"},
+};
+// Map layers. Layer names carry the year: update them when the new year's layers are published.
+const LAYERS = {
+  toerv:{t:"Jordbunds_og_terraenforhold:Toerverig_lavbund_2024",lbl:"Tørverig lavbund"},
+  vaad:{t:"Jordbunds_og_terraenforhold:Vaadomraadepotentiale_2026",lbl:"Vådområdepotentiale"},
+  p3:{t:"Paragraf3:Paragraf3_i_IMK_2026",lbl:"§3-natur"},
+  n2000:{t:"N2000_udpegninger:Saerligt_udpegede_N2000_omraader_i_IMK_2024",lbl:"Natura 2000"},
+  pe:{t:"Jordbunds_og_terraenforhold:Udpegningskort_Permanent_Ekstensivering_2026",lbl:"Perm. ekst.-zone"},
+  noskov:{t:"GB_og_bioordninger:Omraader_hvor_skovplantning_er_uoensket_2026",lbl:"Skov uønsket"}
+};
+const CURRENT = {
+  cMkg:{t:"GB_og_bioordninger:Miljoe_og_Klimavenligt_graes_2026",lbl:"Klimagræs"},
+  cPleje:{t:"Miljoe_og_oekologitilsagn:Tilsagn_til_pleje_af_graes_2023-2027_2026",lbl:"Naturpleje"},
+  cPlejeOld:{t:"Miljoe_og_oekologitilsagn:Tilsagn_til_pleje_af_graes_2015-2020_2026",lbl:"Naturpleje"},
+  cOko:{t:"Miljoe_og_oekologitilsagn:Oekologiske_arealer_2025",lbl:"Økologi"},
+  cPe:{t:"Miljoe_og_oekologitilsagn:Tilsagn_til_permanent_ekstensivering_2025",lbl:"Perm. ekst."},
+  cPe26:{t:"Miljoe_og_oekologitilsagn:Permanent_ekstensivering_ansoegt_2026",lbl:"Perm. ekst. søgt"},
+  cVaad:{t:"Miljoe_og_oekologitilsagn:Miljoetilsagn_vaadomraader_2026",lbl:"Vådområdetilsagn"}
+};
+const FIELDS_LAYER = "Marker:Marker_2026", BLOCKS_LAYER = "Markblokke:Markblokke_2026";
+const ALL = {...LAYERS, ...CURRENT};
+const IN = 0.5; // a field counts as inside a layer when at least half of it lies inside
+
+const $ = id => document.getElementById(id);
+const kr = n => (Math.round(n/100)*100).toLocaleString("da-DK") + " kr";
+const ha1 = n => n.toLocaleString("da-DK",{minimumFractionDigits:2,maximumFractionDigits:2});
+const ha0 = n => n.toLocaleString("da-DK",{minimumFractionDigits:1,maximumFractionDigits:1});
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const setStatus = t => { $("status").textContent = t; };
+
+// GeoServer answers in ISO-8859-1; decode explicitly so æøå survive.
+async function wfs(params, tries=3){
+  for(let i=1;;i++){
+    try{ return await wfsOnce(params); }
+    catch(e){ if(i>=tries) throw e; await new Promise(r=>setTimeout(r, 1500*i)); }
+  }
+}
+async function wfsOnce(params){
+  const q = new URLSearchParams({service:"WFS",version:"2.0.0",request:"GetFeature",outputFormat:"application/json",srsName:"EPSG:4326",...params});
+  const ctl = new AbortController(); const tm = setTimeout(()=>ctl.abort(), 45000);
+  const r = await fetch(WFS + "?" + q, {signal:ctl.signal}).finally(()=>clearTimeout(tm));
+  if(!r.ok) throw new Error("Kortserveren svarede " + r.status);
+  const buf = await r.arrayBuffer();
+  const ct = r.headers.get("content-type") || "";
+  return JSON.parse(new TextDecoder(/8859-1/i.test(ct) ? "windows-1252" : "utf-8").decode(buf));
+}
+const bboxParam = b => `${b[1]},${b[0]},${b[3]},${b[2]},urn:ogc:def:crs:EPSG::4326`; // lat,lon order for WFS 2.0
+
+// ---------- map ----------
+const map = L.map("map",{zoomControl:true}).setView([56.2,9.5],7);
+if(CFG.tiles){
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {maxZoom:19,attribution:"Luftfoto © Esri · Kortdata © SGAV"}).addTo(map);
+}
+map.createPane("themes").style.zIndex = 350; // coloured theme layers stay in colour; the photo is toned down
+const wms = (layers,op,pane) => L.tileLayer.wms(WMS,{layers,format:"image/png",transparent:true,opacity:op,maxZoom:19,pane});
+const overlays = {
+  lyrMarker: wms(FIELDS_LAYER,.8,"tilePane"),
+  lyrToerv: wms(LAYERS.toerv.t,.55,"themes"),
+  lyrVaad: wms(LAYERS.vaad.t,.55,"themes"),
+  lyrP3: wms(LAYERS.p3.t,.6,"themes"),
+  lyrPE: wms(LAYERS.pe.t,.55,"themes")
+};
+if(CFG.tiles) overlays.lyrMarker.addTo(map); else $("lyrMarker").checked = false;
+for(const id in overlays){ $(id).addEventListener("change",e=> e.target.checked ? overlays[id].addTo(map) : map.removeLayer(overlays[id])); }
+
+// Field fills are SVG patterns, like a printed map: hatching for grass, dots for nature, red hatching for unclaimed land.
+const renderer = L.svg({padding:.5});
+const PATTERNS = `<defs>
+  <pattern id="jt-gr" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#f3eee2" fill-opacity=".35"/><line x1="0" y1="0" x2="0" y2="7" stroke="#4f5d2a" stroke-width="1.4"/></pattern>
+  <pattern id="jt-pg" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#f3eee2" fill-opacity=".35"/><line x1="0" y1="0" x2="0" y2="7" stroke="#4f5d2a" stroke-width="1.3"/><line x1="0" y1="0" x2="7" y2="0" stroke="#4f5d2a" stroke-width="1.3"/></pattern>
+  <pattern id="jt-nat" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#f3eee2" fill-opacity=".3"/><circle cx="3" cy="3" r="1.3" fill="#3f6a2a"/></pattern>
+  <pattern id="jt-free" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f3eee2" fill-opacity=".3"/><line x1="0" y1="0" x2="0" y2="6" stroke="#9a3a22" stroke-width="1.4"/></pattern>
+</defs>`;
+function ensureDefs(){
+  const svg = renderer._container;
+  if(svg && !svg.querySelector("#jt-gr")) svg.insertAdjacentHTML("afterbegin", PATTERNS);
+}
+function fieldFill(p){
+  if(p._off) return {fillColor:"#f3eee2", fillOpacity:.05};
+  if(p._free) return {fillColor:"url(#jt-free)", fillOpacity:1};
+  const c = category(p.Afgroede);
+  if(c==="graes") return {fillColor:"url(#jt-gr)", fillOpacity:1};
+  if(c==="perm") return {fillColor:"url(#jt-pg)", fillOpacity:1};
+  if(c==="natur"||c==="skov") return {fillColor:"url(#jt-nat)", fillOpacity:1};
+  if(c==="brak") return {fillColor:"#efe6c8", fillOpacity:.55};
+  return {fillColor:"#d8d0a6", fillOpacity:.55};
+}
+const fieldLayer = L.geoJSON(null,{renderer,
+  style:f=>({color: f.properties._sel ? "#9a3a22" : f.properties._free ? "#9a3a22" : "#221f19", weight: f.properties._sel ? 3.5 : 1.3,
+    dashArray: f.properties._off ? "2 4" : f.properties._free ? "5 3" : null, opacity: f.properties._off ? .6 : 1, ...fieldFill(f.properties)}),
+  onEachFeature:(f,l)=>l.on("click",e=>{ L.DomEvent.stopPropagation(e); toggle(f.properties._key); })
+}).addTo(map);
+
+// ---------- state ----------
+let fields = [];   // {key, props, feat, ha, flags:{layerKey:fraction}, top:{layerKey:props}, peHigh}
+let selected = null;
+const skipped = new Set();
+const tenureOverride = new Map(); // field key -> "own" | "rent", overrides the global setting
+const isRented = r => (tenureOverride.get(r.key) || $("tenure").value) === "rent";
+
+function assumptions(){
+  // Support only: no crop margins in this version.
+  return {korn:0, rot:0, graes:0, andet:0, minGain:0, brakEkst:$("brakEkst").value==="1"};
+}
+function category(afg){
+  const a = (afg||"").toLowerCase();
+  if(/ikke anmeldt/.test(a)) return /permanent græs/.test(a) ? "perm" : /naturareal/.test(a) ? "natur" : "andet";
+  if(/brak|udyrket|ikke-landbrug|ikke landbrug/.test(a)) return "brak";
+  if(/skov|juletræ|pyntegrønt|lavskov|pil|poppel/.test(a)) return "skov";
+  if(/naturareal|hede|overdrev|mose|eng med|krat|vådområde|sø|vandhul/.test(a)) return "natur";
+  if(/permanent græs|permanent gr|vedvarende|afgræsning/.test(a)) return "perm";
+  if(/græs|kløver|lucerne|grønfoder/.test(a)) return "graes";
+  if(/byg|hvede|rug|havre|triticale|raps|vårsæd|vintersæd|majs|ært|bønne|hør|spelt/.test(a)) return "korn";
+  return "andet";
+}
+
+// ---------- fetch fields ----------
+async function loadByCvr(cvr){
+  setStatus("Henter marker for CVR " + cvr + " …");
+  const fc = await wfs({typeNames:FIELDS_LAYER,CQL_FILTER:`CVR='${cvr}'`});
+  if(!fc.features.length){ setStatus("Ingen marker fundet for CVR " + cvr + " i 2026."); return; }
+  addFields(fc.features);
+  setStatus(`${fc.features.length} marker på CVR ${cvr}. Tjekker kortlag …`);
+}
+async function loadAtPoint(latlng){
+  const d = 0.00015, b = [latlng.lng-d, latlng.lat-d, latlng.lng+d, latlng.lat+d];
+  setStatus("Finder marken …");
+  const fc = await wfs({typeNames:FIELDS_LAYER,bbox:bboxParam(b),count:"5"});
+  const pt = turf.point([latlng.lng,latlng.lat]);
+  const hit = fc.features.find(f => { try { return turf.booleanPointInPolygon(pt,f); } catch(e){ return false; } }) || fc.features[0];
+  if(!hit){ setStatus("Der er ingen anmeldt mark lige her. Zoom ind og prøv igen."); return; }
+  addFields([hit]);
+  setStatus("Marken er tilføjet. Klik på flere marker for at lægge dem til.");
+}
+function addFields(feats){
+  const known = new Set(fields.map(f=>f.key)), fresh = [];
+  for(const f of feats){
+    if(known.has(f.id) || !f.geometry) continue;
+    const rec = {key:f.id, props:f.properties, feat:f, ha: f.properties.IMK_areal || turf.area(f)/1e4, flags:null, top:{}, peHigh:0};
+    fields.push(rec); fresh.push(rec);
+  }
+  redrawMap(); render();
+  if(fresh.length){
+    map.fitBounds(L.geoJSON({type:"FeatureCollection",features:fields.map(r=>r.feat)}).getBounds(),{maxZoom:16,padding:[20,20]});
+    analyse(fresh);
+  }
+}
+
+// ---------- address -> property -> fields (Datafordeler DAR + MAT + CVR) ----------
+// Chain: DAR_Husnummer (address) -> jordstykke -> samlet fast ejendom (BFE) -> property outline -> Marker_2026 on it.
+const DF = "https://graphql.datafordeler.dk";
+proj4.defs("EPSG:25832","+proj=utm +zone=32 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs");
+const keyIn = $("dfKey");
+if(!CFG.api && !CFG.key){ $("keyRow").hidden = false; try{ keyIn.value = localStorage.getItem("dfKey") || ""; }catch(e){} }
+const current = n => !n.registreringTil && !n.virkningTil; // the API returns every registration; keep the one in force
+async function gql(reg, query){
+  // In production the key sits in a small proxy (worker/), so it never reaches the browser.
+  let url;
+  if(CFG.api) url = `${CFG.api.replace(/\/$/,"")}/${reg}`;
+  else {
+    const key = CFG.key || keyIn.value.trim();
+    if(!key) throw new Error("indtast en Datafordeler-nøgle");
+    url = `${DF}/${reg}/v2?apikey=${encodeURIComponent(key)}`;
+  }
+  const r = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query})});
+  if(r.status===401||r.status===403) throw new Error("Datafordeleren afviste opslaget");
+  if(r.status===429) throw new Error("for mange opslag lige nu – prøv igen om et øjeblik");
+  if(!r.ok) throw new Error("Datafordeleren svarede " + r.status);
+  const j = await r.json(); if(j.errors) throw new Error(j.errors[0].message);
+  return j.data;
+}
+// WKT (MULTI)POLYGON in EPSG:25832 -> GeoJSON in EPSG:4326
+function wktToGeo(wkt){
+  const multi = /^\s*MULTIPOLYGON/i.test(wkt);
+  const body = wkt.replace(/^\s*(MULTI)?POLYGON\s*(Z\s*)?/i,"").trim();
+  const ring = t => t.trim().split(",").map(p=>proj4("EPSG:25832","EPSG:4326",p.trim().split(/\s+/).slice(0,2).map(Number)));
+  const poly = t => t.replace(/^\(|\)$/g,"").split(/\)\s*,\s*\(/).map(x=>ring(x.replace(/[()]/g,"")));
+  const polys = multi ? body.replace(/^\(|\)$/g,"").split(/\)\)\s*,\s*\(\(/).map(p=>poly("("+p.replace(/^\(+|\)+$/g,"")+")")) : [poly(body)];
+  return {type:"Feature",properties:{},geometry:{type:"MultiPolygon",coordinates:polys}};
+}
+let propLayer = null;
+// Companies registered at the address (business register). Only companies, never private persons.
+async function companiesAt(husnummerId, now){
+  const J = JSON.stringify;
+  const a = await gql("DAR",`{ DAR_Adresse(first:100, virkningstid:${now}, where:{ husnummer:{eq:${J(husnummerId)}} }){ nodes { id_lokalId registreringTil virkningTil } } }`);
+  const adrIds = [...new Set(a.DAR_Adresse.nodes.filter(current).map(n=>n.id_lokalId))];
+  if(!adrIds.length) return [];
+  const c = await gql("CVR",`{ CVR_Adressering(first:100, virkningstid:${now}, where:{ Adresse:{in:${J(adrIds)}} }){ nodes { CVREnhedsId registreringTil virkningTil } } }`);
+  const ids = [...new Set(c.CVR_Adressering.nodes.filter(current).map(n=>n.CVREnhedsId))];
+  if(!ids.length) return [];
+  const [v, n, b] = await Promise.all([
+    gql("CVR",`{ CVR_Virksomhed(first:100, virkningstid:${now}, where:{ id:{in:${J(ids)}} }){ nodes { id CVRNummer status registreringTil virkningTil } } }`),
+    gql("CVR",`{ CVR_Navn(first:100, virkningstid:${now}, where:{ CVREnhedsId:{in:${J(ids)}} }){ nodes { CVREnhedsId vaerdi registreringTil virkningTil } } }`),
+    gql("CVR",`{ CVR_Branche(first:100, virkningstid:${now}, where:{ CVREnhedsId:{in:${J(ids)}} }){ nodes { CVREnhedsId vaerdiTekst registreringTil virkningTil } } }`)]);
+  const name = id => (n.CVR_Navn.nodes.filter(current).find(x=>x.CVREnhedsId===id)||{}).vaerdi || "";
+  const trade = id => [...new Set(b.CVR_Branche.nodes.filter(current).filter(x=>x.CVREnhedsId===id).map(x=>x.vaerdiTekst))].join(", ");
+  return v.CVR_Virksomhed.nodes.filter(current).filter(x=>x.status==="aktiv").map(x=>({cvr:String(x.CVRNummer), name:name(x.id), trade:trade(x.id)}));
+}
+function resetAll(){
+  if(propLayer){ map.removeLayer(propLayer); propLayer = null; }
+  $("addrInfo").innerHTML = ""; fields = []; selected = null; skipped.clear(); tenureOverride.clear(); planTouched = false; redrawMap(); render();
+}
+async function loadByAddress(text){
+  const J = JSON.stringify, now = J(new Date().toISOString());
+  const street = text.split(",")[0].trim();
+  const post = (text.match(/\b(\d{4})\b(?!.*\d{4})/)||[])[1];
+  setStatus("Slår adressen op …");
+  const d = await gql("DAR",`{ DAR_Husnummer(first:100, virkningstid:${now}, where:{ adgangsadressebetegnelse:{startsWith:${J(street)}} }){ nodes { id_lokalId adgangsadressebetegnelse jordstykke registreringTil virkningTil } } }`);
+  let hits = d.DAR_Husnummer.nodes.filter(current).filter(n=>n.jordstykke);
+  if(post) hits = hits.filter(n=>n.adgangsadressebetegnelse.includes(" "+post+" "));
+  if(!hits.length){ setStatus(`Fandt ikke “${text}”. Skriv vejnavn, husnummer og postnummer, fx “Mølgårdvej 28, 7173 Vonge”.`); return; }
+  if(hits.length>1){ setStatus("Adressen findes flere steder: " + hits.slice(0,5).map(h=>h.adgangsadressebetegnelse).join(" · ") + ". Tilføj postnummer."); return; }
+  const adr = hits[0];
+  resetAll();
+  setStatus("Finder ejendommen og virksomheder på adressen …");
+  const [j, firms] = await Promise.all([
+    gql("MAT",`{ MAT_Jordstykke(first:100, virkningstid:${now}, where:{ id_lokalId:{eq:${J(adr.jordstykke)}} }){ nodes { samletFastEjendomLokalId registreringTil virkningTil } } }`),
+    companiesAt(adr.id_lokalId, now).catch(()=>null)]);
+  const js = j.MAT_Jordstykke.nodes.filter(current)[0];
+  if(!js) throw new Error("matriklen blev ikke fundet");
+  const e = await gql("MAT",`{ MAT_SamletFastEjendom(first:100, virkningstid:${now}, where:{ id_lokalId:{eq:${J(js.samletFastEjendomLokalId)}} }){ nodes { BFEnummer landbrugsnotering registreringTil virkningTil geometri { wkt } } } }`);
+  const sfe = e.MAT_SamletFastEjendom.nodes.filter(current)[0];
+  if(!sfe) throw new Error("ejendommen blev ikke fundet");
+  const prop = wktToGeo(sfe.geometri.wkt), propHa = turf.area(prop)/1e4;
+  propLayer = L.geoJSON(prop,{style:{color:"#9a3a22",weight:2.5,dashArray:"8 5",fill:false},interactive:false}).addTo(map);
+  setStatus("Henter marker og markblokke på ejendommen …");
+  const bb = bboxParam(turf.bbox(prop));
+  const [fc, mb] = await Promise.all([
+    wfs({typeNames:FIELDS_LAYER,bbox:bb,count:"1000"}),
+    wfs({typeNames:BLOCKS_LAYER,bbox:bb,count:"500"})]);
+  const inter = (a,b) => { try{ return turf.intersect(a,b); }catch(err){ return null; } };
+  // Declared fields: a field belongs to the property when at least half of it lies inside the outline.
+  const onProp = fc.features.filter(f=>{ const x = inter(f,prop); return x && turf.area(x)/turf.area(f) >= IN; });
+  // Undeclared land: the part of each field block on the property that no declared field covers.
+  // A block's eligible share for basic payment is GB_AREAL / GEOMETRISK (blocks also hold hedges, ditches etc.).
+  const free = [];
+  for(const b of mb.features){
+    let g = inter(b,prop); if(!g) continue;
+    for(const f of fc.features){ if(!g) break; const x = inter(g,f); if(x){ try{ g = turf.difference(g,f); }catch(err){} } }
+    if(!g) continue;
+    const p = b.properties, share = p.GEOMETRISK ? Math.min(1,(p.GB_AREAL||0)/p.GEOMETRISK) : 0;
+    const ha = turf.area(g)/1e4*share;
+    if(ha < 0.3) continue;
+    const kind = p.MB_TYPE==="PGR" ? "permanent græs" : p.MB_TYPE==="OMD" ? "omdrift" : p.MB_TYPE==="NAT" ? "naturareal" : "blandet";
+    free.push({type:"Feature", id:"blok."+p.MARKBLOKNR, geometry:g.geometry,
+      properties:{Marknr:"Ikke anmeldt", Markblok:p.MARKBLOKNR, Afgroede:`Ikke anmeldt – ${kind} (skøn)`, GB:1, IMK_areal:+ha.toFixed(2), CVR:null, _free:true}});
+  }
+  const declHa = onProp.reduce((t,f)=>t+(f.properties.IMK_areal||0),0), freeHa = free.reduce((t,f)=>t+f.properties.IMK_areal,0);
+  const byCvr = new Map();
+  for(const f of onProp){ const c = String(f.properties.CVR||""); if(/^\d{8}$/.test(c)) byCvr.set(c,(byCvr.get(c)||0)+(f.properties.IMK_areal||0)); }
+  const btn = (cvr, label) => `<button type="button" class="ghost" data-cvr="${cvr}">${esc(label)}</button>`;
+  const firmHtml = firms===null ? `<p class="status">Virksomheder på adressen kunne ikke hentes.</p>`
+    : !firms.length ? `<p class="status">Ingen aktive virksomheder er registreret på adressen.</p>`
+    : firms.map(c=>`<div class="firm"><div><b>${esc(c.name)}</b> · CVR ${c.cvr}<br><span class="small muted">${esc(c.trade||"branche ukendt")}${byCvr.has(c.cvr)?` · dyrker ${ha1(byCvr.get(c.cvr))} ha her`:""}</span></div>${btn(c.cvr,"Se alle virksomhedens marker")}</div>`).join("");
+  const farmers = [...byCvr.entries()].filter(([c])=>!(firms||[]).some(f=>f.cvr===c))
+    .map(([c,h])=>`<div class="firm"><div>CVR ${c}<br><span class="small muted">dyrker ${ha1(h)} ha på ejendommen, men er ikke registreret på adressen – jorden kan være forpagtet ud</span></div>${btn(c,"Se hele bedriften")}</div>`).join("");
+  $("addrInfo").innerHTML = `
+    <p style="font-size:1.1rem;margin:0"><b>${esc(adr.adgangsadressebetegnelse)}</b></p>
+    <p class="status">BFE ${sfe.BFEnummer}${sfe.landbrugsnotering?" · "+esc(sfe.landbrugsnotering):""} · ejendommen er ${ha1(propHa)} ha</p>
+    <div class="facts">
+      <div><div class="k">Anmeldt som mark i 2026</div><div class="v">${ha1(declHa)} ha</div><div class="status">${onProp.length} marker</div></div>
+      <div><div class="k">Ikke anmeldt, kan give støtte</div><div class="v">${ha1(freeHa)} ha</div><div class="status">skøn ud fra markblokke</div></div>
+      <div><div class="k">Resten</div><div class="v">${ha1(Math.max(0,propHa-declHa-freeHa))} ha</div><div class="status">bygninger, skov, veje m.m.</div></div>
+    </div>
+    <h3>Virksomheder på adressen</h3>${firmHtml}${farmers?`<h3>Jorden dyrkes også af</h3>${farmers}`:""}`;
+  if(!onProp.length && !free.length){ map.fitBounds(propLayer.getBounds()); setStatus("Ejendommen har ingen landbrugsjord i markkortet for 2026."); return; }
+  addFields([...onProp, ...free]);
+}
+
+// ---------- overlay analysis ----------
+async function analyse(recs){
+  const cells = new Map();
+  for(const r of recs){
+    const c = turf.center(r.feat).geometry.coordinates;
+    const k = Math.floor(c[0]/0.06)+":"+Math.floor(c[1]/0.04);
+    if(!cells.has(k)) cells.set(k,[]);
+    cells.get(k).push(r);
+  }
+  let done = 0; const total = cells.size * Object.keys(ALL).length, jobs = [];
+  for(const group of cells.values()){
+    const bb = turf.bbox({type:"FeatureCollection",features:group.map(r=>r.feat)});
+    for(const [lk,lay] of Object.entries(ALL)){
+      jobs.push(async()=>{
+        let fc;
+        try { fc = await wfs({typeNames:lay.t,bbox:bboxParam(bb),count:"5000"}); }
+        catch(e){ fc = {features:[],error:true}; }
+        for(const r of group){
+          r.flags = r.flags || {};
+          const res = overlap(r.feat, fc.features);
+          r.flags[lk] = res.frac; r.top[lk] = res.top;
+          if(lk==="pe") r.peHigh = res.high;
+          if(fc.error) r.flags._err = true;
+        }
+        done++; setStatus(`Tjekker kortlag … ${Math.round(done/total*100)} %`);
+      });
+    }
+  }
+  await pool(jobs,6);
+  setStatus(`${fields.length} marker tjekket. Klik på en mark for at tage den med eller ud.`);
+  render();
+}
+function overlap(field, feats){
+  const fa = turf.area(field); if(!fa) return {frac:0,high:0,top:null};
+  const fb = turf.bbox(field);
+  let a = 0, hi = 0, best = 0, top = null;
+  for(const g of feats){
+    if(!g.geometry) continue;
+    const gb = turf.bbox(g);
+    if(gb[0]>fb[2]||gb[2]<fb[0]||gb[1]>fb[3]||gb[3]<fb[1]) continue;
+    try{
+      const x = turf.intersect(field,g);
+      if(x){ const xa = turf.area(x); a += xa; if(g.properties && g.properties.Sats_kode===2) hi += xa; if(xa>best){ best = xa; top = g.properties; } }
+    }catch(e){}
+  }
+  return {frac:Math.min(1,a/fa), high:Math.min(1,hi/fa), top};
+}
+async function pool(jobs,n){
+  const q = jobs.slice(); const run = async()=>{ while(q.length){ await q.shift()(); } };
+  await Promise.all(Array.from({length:n},run));
+}
+
+// ---------- support per field (all per year unless marked one-off) ----------
+function plejeRate(top){
+  const t = ((top && top.Foranstalt) || "").toLowerCase();
+  const withGb = !/uden grundbetaling/.test(t);
+  const slaet = /slæt/.test(t);
+  return withGb ? (slaet ? RATES.plejeS.v : RATES.pleje.v) : (slaet ? RATES.plejeUS.v : RATES.plejeU.v);
+}
+function today(r){
+  const A = assumptions(), R = RATES, fl = r.flags || {}, cat = category(r.props.Afgroede), ha = r.ha;
+  const lines = [];
+  const gbHa = r.props.GB ? (r.props.GBanmeldt || ha) : 0;
+  if(gbHa) lines.push({k:"gb",n:"Grundbetaling",v:gbHa*R.grund.v});
+  const s = {mkg:(fl.cMkg||0)>=IN, pleje:Math.max(fl.cPleje||0,fl.cPlejeOld||0)>=IN, oko:(fl.cOko||0)>=IN,
+             pe:Math.max(fl.cPe||0,fl.cPe26||0)>=IN, vaad:(fl.cVaad||0)>=IN};
+  s.brak = cat==="brak" && A.brakEkst;
+  if(s.mkg) lines.push({k:"mkg",n:"Miljø- og klimavenligt græs",v:ha*R.mkg.v});
+  if(s.pleje){ const top = (fl.cPleje||0)>=(fl.cPlejeOld||0) ? r.top.cPleje : r.top.cPlejeOld; lines.push({k:"pleje",n:"Pleje af græs- og naturarealer",v:ha*plejeRate(top),note:top&&top.Foranstalt}); }
+  // Organic support is only paid on area with basic payment. Calibrated on a real 2026 payment letter:
+  // fields under a nature-care commitment did not get the basis rate but did get the N-reduction top-up.
+  if(s.oko && gbHa && !s.pleje) lines.push({k:"oko",n:"Økologisk arealstøtte (basis)",v:gbHa*R.okoB.v});
+  if(s.oko && gbHa && s.pleje) lines.push({k:"oko",n:"Økologisk N-reduktionstillæg (basis kombineres ikke med naturpleje)",v:gbHa*R.okoN.v});
+  if(s.oko && !gbHa) lines.push({k:"oko",n:"Økologisk areal uden grundbetaling (ingen arealstøtte)",v:0});
+  if(/stivelseskartof/i.test(r.props.Afgroede||"")) lines.push({k:"kart",n:"Koblet støtte til stivelseskartofler",v:ha*R.kart.v});
+  const lav = Math.max(fl.toerv||0, fl.vaad||0);
+  if(s.brak) lines.push({k:"ekst",n:"Midlertidig ekstensivering (antaget)",v:ha*(R.ekst.v + R.ekstT.v*lav)});
+  if(s.pe) lines.push({k:"pe",n:"Permanent ekstensivering (engangsbeløb, ikke medregnet)",v:0});
+  if(s.vaad) lines.push({k:"vaad",n:"Vådområdetilsagn (beløb ikke offentligt)",v:0});
+  const support = lines.reduce((t,l)=>t+l.v,0);
+  return {cat, dbHa:0, support, lines, s, lav};
+}
+function proposals(r){
+  const R = RATES, fl = r.flags || {}, ha = r.ha, T = today(r), cat = T.cat, s = T.s;
+  const natFrac = Math.max(fl.p3||0, fl.n2000||0);
+  const protectedLand = (fl.p3||0) > 0.5 || cat==="natur";
+  const done = s.pe || s.vaad; // already converted
+  const omdrift = cat==="korn"||cat==="andet";
+  const bio = (s.mkg?R.mkg.v:0) + (s.oko&&!s.pleje?R.okoB.v:0); // per-ha bio payments lost if the field becomes brak
+  const yearly = [], once = [];
+  const rented = isRented(r);
+  const ownerOnly = "Forpagtet jord: varig omlægning tinglyses på ejendommen og kræver ejeren.";
+
+  yearly.push({id:"mkg",short:"Klimagræs",nm:"Skift til miljø- og klimavenligt græs",
+    ok: omdrift && !protectedLand && !done && !s.mkg,
+    d: ha*R.mkg.v,
+    why:`Marken lægges i græs uden jordbearbejdning. Støtten stiger ${kr(R.mkg.v)} pr. ha; afgrøden skifter til græs.`,
+    off: s.mkg ? "Allerede tilmeldt." : protectedLand ? "Naturareal eller §3-beskyttet." : "Kun for omdriftsarealer med afgrøde."});
+
+  const ek = R.ekst.v + R.ekstT.v*T.lav;
+  yearly.push({id:"ekst",short:"Brak/ekstensivering",nm:"Læg brak med midlertidig ekstensivering",
+    ok: cat!=="brak" && cat!=="skov" && !protectedLand && !done,
+    d: ha*(ek - bio),
+    why:`Støtte ${kr(ek)} pr. ha${T.lav>0?` inkl. lavbundstillæg på ${Math.round(T.lav*100)} % af marken`:""}. ${bio?`Du mister bio-støtte ${kr(bio)} pr. ha. `:""}Marken giver ingen afgrøde.`,
+    off: cat==="brak" ? "Er allerede brak." : protectedLand ? "Naturareal eller §3-beskyttet: kan ikke lægges brak." : "Ikke relevant for denne mark."});
+
+  // Nature care (5-year commitment). Cannot be combined with climate grass, extensification or organic support on the same area.
+  const plejeOk = natFrac>0.05 && !s.pleje && !s.vaad && (cat==="perm"||cat==="natur"||cat==="graes");
+  const withGb = !!r.props.GB;
+  const lost = (s.mkg?R.mkg.v:0) + (s.oko&&!s.pleje?R.okoB.v:0);
+  const plejeOff = s.pleje ? "Allerede tilmeldt." : natFrac<=0.05 ? "Ligger ikke i §3- eller Natura 2000-område." : "Kun for græs- og naturarealer.";
+  const plejeWhy = (rate, how) => `${rented?"5-årigt tilsagn: kræver at forpagtningen løber mindst 5 år. ":""}${Math.round(natFrac*100)} % af marken ligger i §3- eller Natura 2000-område. ${kr(rate)} pr. ha ${withGb?"med":"uden"} grundbetaling.${lost?` Kan ikke kombineres med ${[s.mkg?"klimagræs":"",s.oko?"økologisk arealstøtte":""].filter(Boolean).join(" og ")}, som du mister (${kr(lost)} pr. ha).`:""} ${how}`;
+  const rG = withGb ? R.pleje.v : R.plejeU.v, rS = withGb ? R.plejeS.v : R.plejeUS.v;
+  yearly.push({id:"pleje",short:"Naturpleje",nm:"Naturpleje med afgræsning", ok:plejeOk,
+    d: ha*natFrac*(rG - lost), why: plejeWhy(rG, "Kræver dyr, hegn og et areal der kan afgræsses."), off: plejeOff});
+  yearly.push({id:"plejeS",short:"Naturpleje (slæt)",nm:"Naturpleje med slæt", ok:plejeOk,
+    d: ha*natFrac*(rS - lost), why: plejeWhy(rS, "Kræver mindst ét slæt om året, hvor materialet fjernes."), off: plejeOff});
+
+  const peFrac = fl.pe||0, hi = r.peHigh||0, lo = Math.max(0, peFrac-hi);
+  const rot = cat==="korn"||cat==="andet"||cat==="graes";
+  const peOne = ha*(rot ? hi*R.peHiO.v + lo*R.peLoO.v : hi*R.peHiP.v + lo*R.peLoP.v);
+  const peLoss = ha*peFrac*(bio + (s.pleje?plejeRate(r.top.cPleje):0) + (s.brak?ek:0));
+  once.push({id:"pe",nm:"Permanent ekstensivering",ok: !rented && peFrac>0.01 && !done && cat!=="skov" && cat!=="natur",
+    one:peOne, loss:peLoss,
+    why:`Engangsbeløb for ${Math.round(peFrac*100)} % af marken (${hi>0.01?"høj":"lav"} sats). Tinglyses for altid. Vi antager at grundbetalingen bevares.`,
+    off: rented ? ownerOnly : done ? "Allerede omlagt." : "Ligger ikke i udpegningskortet for 2026."});
+  const skOk = 1-(fl.noskov||0);
+  once.push({id:"skov",nm:"Skovrejsning",ok: !rented && skOk>0.05 && !protectedLand && !done && cat!=="skov",
+    one:ha*skOk*R.skov.v, loss:ha*skOk*(T.support/ha),
+    why:`Engangsbeløb på ${Math.round(skOk*100)} % af marken. Jorden bliver fredskov og mister grundbetaling og anden støtte.`,
+    off: rented ? ownerOnly : protectedLand ? "Naturareal eller §3-beskyttet." : done ? "Allerede omlagt." : "Skovrejsning er uønsket her."});
+  return {T, yearly, once};
+}
+
+// ---------- Varieret planteproduktion (farm-level bio-scheme) ----------
+// Eligible crop codes, from Bilag 1 in SGAV's guidance for 2026.
+const VPP_CODES = {24:"Solsikke",25:"Soja",26:"Linse",27:"Kikært",30:"Ært",31:"Hestebønne",32:"Lupin",40:"Hør",41:"Hør",42:"Hamp",52:"Quinoa",53:"Boghvede",
+  122:"Kommen",123:"Valmue",124:"Spinat",125:"Beder",149:"Kartoffel",150:"Kartoffel",151:"Kartoffel",152:"Kartoffel",154:"Kartoffel",155:"Kartoffel",156:"Kartoffel",157:"Kartoffel",
+  160:"Beder",161:"Cikorie",180:"Sennep",215:"Ært",280:"Beder",281:"Kål",282:"Kål",283:"Gulerod",400:"Agurk",402:"Selleri",403:"Kål",404:"Kål",405:"Græskar",406:"Kål",407:"Gulerod",
+  408:"Kål",409:"Kål",410:"Selleri",411:"Løg",412:"Pastinak",413:"Persille",415:"Løg",416:"Kål",417:"Beder",418:"Kål",420:"Salat",421:"Kål",422:"Spinat",424:"Ært",426:"Bønne",427:"Salat",
+  428:"Kål",429:"Solsikke",430:"Persille",431:"Løg",432:"Grøntsager",434:"Grøntsager",450:"Grøntsager",510:"Melon",513:"Jordbær",540:"Tomat",541:"Agurk",542:"Salat",543:"Grøntsager",
+  551:"Græskar",552:"Græskar",553:"Græskar",650:"Chrysanthemum",651:"Dild",652:"Kål",653:"Karse",654:"Rucola",655:"Radise",656:"Beder",657:"Kål",658:"Gulerod",659:"Kål",660:"Persille",
+  661:"Kørvel",662:"Kål",663:"Pastinak",664:"Skorzonerrod",665:"Havrerod",666:"Løg",667:"Timian"};
+function cropCategory(r){
+  const a = (r.props.Afgroede||"").toLowerCase();
+  const season = /vinter/.test(a) ? " (vinter)" : /vår/.test(a) ? " (vår)" : "";
+  if(/brak/.test(a)) return "Brak";
+  if(/græs|kløver|lucerne|grønfoder/.test(a) && !/majs/.test(a)) return "Græs og grøntfoder";
+  if(/raps|kål|sennep|ræddike|roe(?!r til)|rucola|karse|radise/.test(a) && !/sukkerroe|foderroe|fodersukker|bede/.test(a)) return "Korsblomstfamilien" + season;
+  if(/kartof|tomat/.test(a)) return "Natskyggefamilien";
+  if(/agurk|græskar|melon|squash|courgette/.test(a)) return "Græskarfamilien";
+  const genus = [["byg","Byg"],["hvede","Hvede"],["spelt","Hvede"],["rug","Rug"],["triticale","Triticale"],["havre","Havre"],["majs","Majs"],["ært","Ært"],["hestebønne","Hestebønne"],
+    ["lupin","Lupin"],["hør","Hør"],["hamp","Hamp"],["sukkerroe","Beder"],["roe","Beder"],["bede","Beder"],["gulerod","Gulerod"],["løg","Løg"],["porre","Løg"],["quinoa","Quinoa"],["boghvede","Boghvede"]];
+  for(const [k,v] of genus) if(a.includes(k)) return v + season;
+  if(VPP_CODES[r.props.Afgkode]) return VPP_CODES[r.props.Afgkode];
+  return (r.props.Afgroede||"Ukendt").split(/[ ,]/)[0] + season;
+}
+function vppCheck(){
+  const rot = fields.filter(r=>!skipped.has(r.key) && !r.props._free).filter(r=>{ const c = category(r.props.Afgroede); return c==="korn"||c==="graes"||c==="andet"||c==="brak"; });
+  const rotHa = rot.reduce((t,r)=>t+r.ha,0);
+  const cats = new Map();
+  for(const r of rot){ const k = cropCategory(r); cats.set(k,(cats.get(k)||0)+r.ha); }
+  const sorted = [...cats.entries()].sort((a,b)=>b[1]-a[1]);
+  const need = rotHa < 20 ? 2 : rotHa <= 60 ? 3 : 4;
+  const top1 = sorted[0] ? sorted[0][1]/rotHa : 0;
+  const top2 = sorted.length>1 ? (sorted[0][1]+sorted[1][1])/rotHa : top1;
+  const rules = [{t:`Mindst ${need} afgrødekategorier (der er ca. ${sorted.length})`, ok: sorted.length>=need}];
+  if(rotHa>=20) rules.push({t:`Største kategori højst 70 % (${Math.round(top1*100)} %: ${sorted[0]?sorted[0][0]:"–"})`, ok: top1<=0.70});
+  if(rotHa>60) rules.push({t:`To største kategorier højst 90 % (${Math.round(top2*100)} %)`, ok: top2<=0.90});
+  const elig = rot.filter(r=>VPP_CODES[r.props.Afgkode] && r.props.GB);
+  const eligHa = elig.reduce((t,r)=>t+r.ha,0);
+  rules.push({t:`Tilskudsberettigede afgrøder på mindst 5 % af omdriftsarealet (${ha1(eligHa)} ha = ${rotHa?Math.round(eligHa/rotHa*100):0} %)`, ok: rotHa>0 && eligHa>=0.05*rotHa});
+  rules.push({t:"Samlet mindst 0,30 ha med tilskudsberettigede afgrøder", ok: eligHa>=0.30});
+  const allOk = rules.every(x=>x.ok);
+  const missingHa = Math.max(0, 0.05*rotHa - eligHa);
+  return {rotHa, sorted, rules, elig, eligHa, allOk, missingHa, pay: allOk ? eligHa*RATES.vpp.v : 0};
+}
+function renderVpp(){
+  const el = $("vpp");
+  if(!fields.length){ el.innerHTML = '<p class="status">Vises når der er valgt marker.</p>'; return; }
+  const v = vppCheck();
+  const rulesHtml = v.rules.map(x=>line(x.t, `<span class="${x.ok?"pos":"neg"}">${x.ok?"opfyldt":"ikke opfyldt"}</span>`)).join("");
+  const eligList = v.elig.length ? v.elig.map(r=>`${esc(r.props.Afgroede)} (${ha1(r.ha)} ha)`).join(", ") : "ingen";
+  el.innerHTML = `<div class="ledger">${line("Omdriftsareal", ha1(v.rotHa)+" ha")}${line("Afgrødekategorier", v.sorted.map(([k,h])=>`${esc(k)} ${Math.round(h/v.rotHa*100)} %`).slice(0,6).join(" · ")||"–")}${rulesHtml}
+    ${line("Mulig støtte pr. år", v.allOk?kr(v.pay):"0 kr","sum")}</div>
+    <p class="small muted" style="margin-top:8px">Tilskudsberettigede marker i dag: ${eligList}. Grøntsager, kartofler, bælgsæd og jordbær tæller med – korn, majs, raps og græs gør ikke. Kategorierne er et skøn ud fra afgrødenavnene.</p>`;
+}
+
+// ---------- small render helpers ----------
+const line = (k, v, cls="") => `<div class="line ${cls}"><span class="k">${k}</span><span class="dots"></span><span class="v">${v}</span></div>`;
+function tags(r, keys, cls){
+  if(!r.flags) return '<span class="tag">tjekker …</span>';
+  const out = [];
+  for(const k of keys){
+    const f = r.flags[k]||0, lay = ALL[k];
+    if(cls==="cur" ? f<IN : f<0.01) continue;
+    if(cls==="cur" && k==="cPlejeOld" && (r.flags.cPleje||0)>=IN) continue;
+    const c = k==="pe" && r.peHigh>0.01 ? "tag hi" : "tag on";
+    out.push(`<span class="${c}">${lay.lbl}${cls==="cur"?"":" "+Math.round(f*100)+"%"}</span>`);
+  }
+  if(cls==="cur"){
+    if(r.props.GB) out.unshift('<span class="tag on">GB</span>');
+    if(category(r.props.Afgroede)==="brak" && assumptions().brakEkst) out.push('<span class="tag">Ekst. (antaget)</span>');
+  }
+  if(r.flags._err) out.push('<span class="tag hi">kortlag fejlede</span>');
+  return out.join("") || '<span class="tag">ingen</span>';
+}
+
+// ---------- the growing plan: vegetables, fruit and berries ----------
+let planTouched = false;
+function eligibleHa(){
+  // Land that can carry basic payment: selected fields, minus nature and forest.
+  return fields.filter(r=>!skipped.has(r.key)).filter(r=>!["natur","skov"].includes(category(r.props.Afgroede)))
+    .reduce((t,r)=>t+(r.props.GB||r.props._free ? (r.props.GBanmeldt||r.ha) : 0),0);
+}
+function syncPlan(){
+  if(planTouched || !fields.length) return;
+  const base = Math.round(eligibleHa()*10)/10;
+  $("pBase").value = base;
+  const veg = Math.min(base, base<=4 ? Math.round(base*0.5*10)/10 : 2);
+  $("pVeg").value = veg;
+  $("pFruit").value = Math.min(Math.max(0,base-veg), base<=4 ? Math.round(base*0.25*10)/10 : 1);
+}
+function renderPlan(){
+  syncPlan();
+  const R = RATES, num = id => Math.max(0, parseFloat(String($(id).value).replace(",","."))||0);
+  let base = num("pBase"), veg = num("pVeg"), fruit = num("pFruit");
+  if(veg > base) veg = base; if(fruit > base-veg) fruit = Math.max(0, base-veg);
+  const rest = Math.max(0, base-veg-fruit);
+  $("pRest").textContent = ha0(rest) + " ha";
+  const org = $("pOrg").value, isOrg = org!=="no", conv = org==="conv";
+  const young = $("pYoung").checked, full = $("pHours").value==="full";
+  $("pHoursRow").style.display = young ? "" : "none";
+  const gbOk = base >= 2;
+  // VPP: vegetables are eligible crops. Needs at least 0.30 ha and 5 % of the rotation, and at least two crop categories.
+  const vppOk = gbOk && veg >= 0.3 && veg >= 0.05*(veg+rest);
+  const rows = [
+    {n:"Grundbetaling", why:gbOk?`${ha0(base)} ha × ${R.grund.v.toLocaleString("da-DK")} kr`:"Kræver mindst 2 ha på bedriften", a:gbOk?base*R.grund.v:0, b:gbOk?base*R.grund.v:0},
+    {n:"Økologisk arealstøtte, basis", why:isOrg?`${ha0(base)} ha × ${R.okoB.v.toLocaleString("da-DK")} kr`:"Kun ved økologisk drift", a:isOrg&&gbOk?base*R.okoB.v:0, b:isOrg&&gbOk?base*R.okoB.v:0},
+    {n:"Omlægningstillæg", why:conv?`De første 2 år, mens jorden lægges om (${R.okoO.v.toLocaleString("da-DK")} kr/ha)`:"Kun mens jorden lægges om til økologi", a:conv&&gbOk?base*R.okoO.v:0, b:0},
+    {n:"Frugt- og bærtillæg", why:isOrg?`${ha0(fruit)} ha × ${R.okoF.v.toLocaleString("da-DK")} kr – økologisk frugt og bær`:"Kun ved økologisk drift", a:isOrg&&gbOk?fruit*R.okoF.v:0, b:isOrg&&gbOk?fruit*R.okoF.v:0},
+    {n:"Varieret planteproduktion", why:vppOk?`${ha0(veg)} ha grøntsager × ${R.vpp.v.toLocaleString("da-DK")} kr – kræver flere afgrødefamilier`:"Kræver mindst 0,3 ha grøntsager og 5 % af omdriften", a:vppOk?veg*R.vpp.v:0, b:vppOk?veg*R.vpp.v:0},
+  ];
+  const A = rows.reduce((t,r)=>t+r.a,0), B = rows.reduce((t,r)=>t+r.b,0);
+  $("planOut").innerHTML = `<div class="hd">Pr. år</div><div class="hd n">År 1–2</div><div class="hd n">Fra år 3</div>` +
+    rows.map(r=>`<div>${r.n}</div><div class="n">${r.a?kr(r.a):"–"}</div><div class="n">${r.b?kr(r.b):"–"}</div><div class="why">${esc(r.why)}</div>`).join("") +
+    `<div class="tot">I alt</div><div class="n tot">${kr(A)}</div><div class="n tot">${kr(B)}</div>` +
+    `<div class="why" style="border:0;padding-top:8px">Svarer til ca. ${kr(A/12)} om måneden de første år${base?` · ${kr(B/(base||1))} pr. ha fra år 3`:""}.</div>`;
+  let notes = "";
+  if(!gbOk) notes += `<p class="callout">Under 2 ha giver ikke arealstøtte. Etableringsstøtte og LAG-midler kan stadig være relevante.</p>`;
+  if(young){
+    const amt = full ? R.etabF.v : R.etabD.v;
+    notes += `<div class="once"><div class="small muted" style="font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em;font-size:.7rem">Engangsbeløb · ikke med i tallene ovenfor</div>
+      <div class="amt">${kr(amt)}</div>
+      <p style="margin:4px 0 6px"><b>Etableringsstøtte til unge landbrugere og gartnere</b> – ${full?"heltidsvirksomhed (mindst 1.665 arbejdstimer om året)":"deltidsvirksomhed (830–1.665 arbejdstimer om året)"}.</p>
+      <ul class="small" style="margin:0 0 6px 18px;padding:0"><li>Under 41 år, når du søger, og relevant uddannelse eller erhvervserfaring</li><li>Virksomheden skal have aktivt CVR-nummer og ligge i et landdistrikt</li><li>Gartnerier kan søge. Grøntsager kræver mange timer pr. ha, så et lille areal kan godt nå timekravet</li><li>Ordningen åbner igen i 2027 (2026-runden lukkede 19. april)</li></ul>
+      <a href="${ETAB}" target="_blank" rel="noopener">Læs vejledningen hos Landbrugsstyrelsen</a></div>`;
+  }
+  notes += `<p class="callout">Tallene er støtte – ikke salg. Indtægten fra grøntsager, frugt og bær er normalt langt større end støtten, men afhænger af afsætning, jord og arbejde. Frugt og bær kræver også nogle år, før der er fuld høst.</p>`;
+  $("planNotes").innerHTML = notes;
+}
+
+// ---------- options catalogue: every public scheme, ranked by effort ----------
+function renderOptions(){
+  const box = $("opts"); if(!box) return;
+  if(!fields.length){ box.innerHTML = '<p class="status">Vises når der er valgt jord.</p>'; return; }
+  const R = RATES, F = fields.filter(r=>!skipped.has(r.key));
+  const sum = f => F.filter(f).reduce((t,r)=>t+r.ha,0);
+  const fl = r => r.flags||{};
+  const cat = r => category(r.props.Afgroede);
+  const nat = r => Math.max(fl(r).p3||0, fl(r).n2000||0) >= IN || cat(r)==="natur";
+  const tot = sum(()=>true);
+  const farm = F.reduce((t,r)=>t+(r.props.GB ? (r.props.GBanmeldt||r.ha) : (cat(r)!=="skov" && !nat(r) ? r.ha : 0)),0);
+  const grass = sum(r=>["graes","perm"].includes(cat(r)));
+  const mkgMap = sum(r=>(fl(r).cMkg||0)>=IN);
+  const lav = sum(r=>Math.max(fl(r).toerv||0, fl(r).vaad||0)>=IN && !nat(r));
+  const natHa = sum(nat);
+  const peZone = sum(r=>(fl(r).pe||0)>=IN && !nat(r));
+  const peHi = sum(r=>(fl(r).pe||0)>=IN && !nat(r) && (r.peHigh||0)>=0.5);
+  const forestOk = sum(r=>(fl(r).noskov||0)<IN && !nat(r) && cat(r)!=="skov");
+  const oko = sum(r=>(fl(r).cOko||0)>=IN);
+  const rotHa = sum(r=>["korn","graes","andet","brak"].includes(cat(r)));
+  const owned = F.some(r=>!isRented(r));
+  const v = vppCheck();
+  const range = (lo,hi) => lo===hi ? kr(lo) : `${kr(lo)} – ${kr(hi)}`;
+  const G = SGAV, L2 = "https://lbst.dk/tilskud/tilskudsguide";
+  const opts = [
+   {tier:"Ingen ændring", n:"Grundbetaling", what:"Hold jorden i landbrugsmæssig stand (slå eller afgræs mindst én gang om året).",
+    amt:`${kr(farm*R.grund.v)} pr. år`, sub:`${ha1(farm)} ha × ${R.grund.v.toLocaleString("da-DK")} kr`, commit:"Etårig",
+    fit: tot>=2 ? ["ok","Over 2 ha – minimumsarealet er opfyldt"] : ["no",`Kun ${ha1(tot)} ha – kræver mindst 2 ha`],
+    req:["Mindst 2 ha støtteberettiget areal på bedriften","Du skal være 'aktiv landbruger'","Landbrugsaktivitet (slåning, afgræsning, slæt) senest 25. oktober","Ansøg i Fællesskemaet i foråret (2026: 2. feb – 22. apr)"], src:G},
+   {tier:"Grønt, frugt og bær", hl:true, n:"Økologisk arealstøtte med frugt- og bærtillæg", what:"Dyrk økologisk – og få et ekstra tillæg på arealer med frugt og bær.",
+    amt:`${kr(farm*R.okoB.v)} pr. år + tillæg`, sub:`basis ${R.okoB.v.toLocaleString("da-DK")} kr/ha · frugt og bær + ${R.okoF.v.toLocaleString("da-DK")} kr/ha · omlægning + ${R.okoO.v.toLocaleString("da-DK")} kr/ha de første år`, commit:"Etårig – omlægningstillæg binder 3–5 år",
+    fit: oko>0 ? ["ok",`${ha1(oko)} ha er allerede økologiske`] : ["maybe","Kræver økologisk autorisation fra Landbrugsstyrelsen"],
+    req:["Bedriften skal være autoriseret økologisk (eller have søgt)","Kun gødning og midler godkendt til økologi","Frugt- og bærtillægget gælder arealer med frugttræer og bærbuske","Ikke på arealer med naturpleje, midlertidig ekstensivering eller vådområdetilsagn","Omlægningstillæg: arealet drives økologisk i 3 år efter (5 år ved 2 års tillæg)"], src:G},
+   {tier:"Grønt, frugt og bær", hl:true, n:"Varieret planteproduktion", what:"Dyrk grøntsager, kartofler, bælgsæd eller jordbær i et sædskifte med flere afgrødefamilier.",
+    amt: v.allOk ? `${kr(v.pay)} pr. år` : `0 kr i dag`, sub:`${R.vpp.v.toLocaleString("da-DK")} kr/ha på grøntsager og andre berettigede afgrøder`, commit:"Etårig",
+    fit: v.allOk ? ["ok","Opfylder kravene i dag"] : rotHa>0 ? ["maybe",`Opnås ved at dyrke mindst ${ha1(Math.max(0.3,0.05*rotHa))} ha grøntsager eller andre berettigede afgrøder`] : ["maybe","Kræver omdriftsjord"],
+    req:["Flere afgrødekategorier afhængig af omdriftsareal (under 20 ha: mindst 2)","Berettigede afgrøder på mindst 5 % og 0,30 ha","Græs, majs, raps og korn tæller ikke som berettigede"], src:G},
+   {tier:"Grønt, frugt og bær", hl:true, n:"Etableringsstøtte til unge landbrugere og gartnere", what:"Engangsstøtte til dig under 41 år, der starter eller lige har startet et landbrug eller gartneri.",
+    amt:`${kr(R.etabD.v)} – ${kr(R.etabF.v)} engang`, sub:"deltid (830–1.665 timer/år) eller fuld tid (mindst 1.665 timer/år)", commit:"Søges én gang · åbner igen i 2027",
+    fit:["maybe","Afhænger af din alder, uddannelse og arbejdstimer – ikke af jorden"],
+    req:["Under 41 år, når du søger","Relevant uddannelse eller dokumenteret erhvervserfaring","Aktivt CVR-nummer og produktion i et landdistrikt","Du skal være driftsleder og eje mindst 25 % af virksomheden"], src:ETAB},
+   {tier:"Lille indsats", n:"Miljø- og klimavenligt græs", what:"Lad eksisterende græsmarker ligge uden at pløje eller harve.",
+    amt:`${kr(Math.min(grass,mkgMap)*R.mkg.v)} pr. år`, sub:`${ha1(Math.min(grass,mkgMap))} ha i ordningens kortlag`, commit:"Etårig",
+    fit: mkgMap>0 ? ["ok",`${ha1(mkgMap)} ha ligger i kortlaget for ordningen`] : ["no","Ingen marker ligger i ordningens kortlag"],
+    req:["Marken skal ligge i kortlaget for ordningen","Grundbetaling og græs de seneste to år","Ingen jordbearbejdning","Kan kombineres med økologi – ikke med ekstensivering"], src:G},
+   {tier:"Lille indsats", n:"Midlertidig ekstensivering (brak / blomsterbrak)", what:"Læg jord brak et år ad gangen – ingen produktion, gødning eller sprøjtning.",
+    amt:`${range(rotHa*R.ekst.v, rotHa*R.ekst.v + lav*R.ekstT.v)} pr. år`, sub:`op til ${ha1(rotHa)} ha omdrift; lavbundstillæg på ${ha1(lav)} ha`, commit:"Etårig",
+    fit: rotHa>0 ? ["ok", lav>0 ? `Muligt – og ${ha1(lav)} ha giver lavbundstillæg` : "Muligt på omdriftsjord"] : ["no","Ingen omdriftsjord"],
+    req:["Ingen gødning eller pesticider","Slåningsforbud 1. maj – 31. juli","Kan ikke kombineres med økologisk arealstøtte på samme areal","Giver ingen afgrøde"], src:G},
+   {tier:"Middel indsats", n:"Pleje af græs- og naturarealer", what:"Afgræs eller slå naturarealer (§3 / Natura 2000).",
+    amt:`${range(natHa*R.plejeS.v, natHa*R.plejeU.v)} pr. år`, sub:`${ha1(natHa)} ha natur`, commit:"5-årigt tilsagn",
+    fit: natHa>0 ? ["ok",`${ha1(natHa)} ha er udpeget natur`] : ["no","Ingen udpegede naturarealer"],
+    req:["Arealet skal være udpeget (typisk §3 eller Natura 2000)","Fast afgræsnings- eller slætplan i 5 år","Ingen gødning eller sprøjtning","Kan ikke kombineres med klimagræs, ekstensivering eller økologisk arealstøtte"], src:PLEJE},
+   {tier:"Varig ændring (kun ejer)", n:"Permanent ekstensivering", what:"Tag jorden ud af drift for altid mod et engangsbeløb.",
+    amt:`${range(peZone*R.peLoP.v, peHi*R.peHiO.v + (peZone-peHi)*R.peLoO.v)} engang`, sub:`${ha1(peZone)} ha i målrettet område`, commit:"Tinglyst for altid",
+    fit: !owned ? ["no","Kun for ejere"] : peZone>0 ? ["ok",`${ha1(peZone)} ha ligger i det målrettede område`] : ["no","Ingen marker i det målrettede område i 2026"],
+    req:["Du skal eje jorden","Mindst 0,3 ha sammenhængende","Aldrig mere gødning, pesticider, pløjning eller tilplantning","Sænker typisk handelsværdien – tal med en rådgiver"], src:PE},
+   {tier:"Varig ændring (kun ejer)", n:"Privat skovrejsning", what:"Plant skov, som bliver fredskov.",
+    amt:`${kr(forestOk*R.skov.v)} engang`, sub:`${ha1(forestOk)} ha uden for 'skov uønsket'`, commit:"Fredskov for altid",
+    fit: !owned ? ["no","Kun for ejere"] : forestOk>0 ? ["ok",`${ha1(forestOk)} ha ligger uden for områder, hvor skov er uønsket`] : ["no","Skov er uønsket her"],
+    req:["Du skal eje jorden","Projektet må ikke starte, før du har søgt","Arealet pålægges fredskovspligt"], src:R.skov.src},
+   {tier:"Projekter", n:"Andre muligheder at kende", what:"Ingen fast sats – søges som projekt.",
+    amt:"Varierer", sub:"", commit:"Varierer",
+    fit: lav>0 ? ["ok","Der er lavbund på jorden – lavbundsprojekter kan være relevante"] : ["maybe","Afhænger af projektet"],
+    req:["LAG-midler – gårdbutik, forarbejdning, andelsprojekter og turisme på landet","Rydning og forberedelse til afgræsning – tilskud til hegn og vand","Lavbunds- og vådområdeprojekter via kommunen"], src:L2}
+  ];
+  let last = "";
+  box.innerHTML = `<p class="status">${ha1(tot)} ha valgt · ${ha1(grass)} ha græs · ${ha1(rotHa)} ha omdrift · ${ha1(natHa)} ha natur · ${ha1(lav)} ha lavbund${owned?"":" · forpagtet"}</p>` +
+    opts.map(o=>{ const t = o.tier!==last ? `<div class="tier">${esc(o.tier)}</div>` : ""; last = o.tier;
+      return t + `<div class="opt${o.hl?" hl":""}"><div class="top"><h4>${esc(o.n)}</h4><span class="amt">${o.amt}</span></div>
+      <div>${esc(o.what)} <span class="small muted">${esc(o.sub)}</span></div>
+      <div class="fit ${o.fit[0]}">${o.fit[0]==="ok"?"✓":o.fit[0]==="no"?"✗":"?"} ${esc(o.fit[1])} · ${esc(o.commit)}</div>
+      <details><summary>Krav og vejledning</summary><ul>${o.req.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p style="margin:6px 0 0"><a href="${o.src}" target="_blank" rel="noopener">Læs den officielle vejledning</a></p></details></div>`;}).join("");
+}
+
+function render(){ renderTable(); summary(); renderDetail(); renderVpp(); renderOptions(); renderPlan(); }
+function renderTable(){
+  const tb = $("rows");
+  if(!fields.length){ tb.innerHTML = '<tr><td colspan="8" class="status">Ingen marker valgt endnu.</td></tr>'; return; }
+  const rows = fields.map(r=>({r, p:(r.flags && !skipped.has(r.key)) ? proposals(r) : null}));
+  rows.sort((a,b)=> b.r.ha-a.r.ha);
+  tb.innerHTML = rows.map(({r,p})=>{
+    const sk = skipped.has(r.key);
+    return `<tr data-k="${esc(r.key)}" class="${selected===r.key?"sel":""}" style="${sk?"opacity:.45":""}">
+      <td><input type="checkbox" class="inc" aria-label="Med i beregningen" ${sk?"":"checked"}></td>
+      <td>${esc(r.props.Marknr)}<br><span class="tag">${esc(r.props.Markblok)}</span>${isRented(r)?'<br><span class="tag">forpagtet</span>':""}</td>
+      <td>${esc(r.props.Afgroede)}</td>
+      <td class="n">${ha1(r.ha)}</td>
+      <td><div class="tags">${tags(r,Object.keys(CURRENT),"cur")}</div></td>
+      <td class="n">${p?kr(p.T.support):"…"}</td>
+      <td><div class="tags">${tags(r,Object.keys(LAYERS),"geo")}</div></td>
+      <td>${sk?"Udeladt":p?(p.yearly.filter(x=>x.ok).map(x=>`<span class="tag">${esc(x.short)}</span>`).join(" ")||"–"):"…"}</td></tr>`;
+  }).join("");
+}
+function summary(){
+  const ha = fields.reduce((s,r)=>s+r.ha,0);
+  const on = fields.filter(r=>!skipped.has(r.key)), onHa = on.reduce((s,r)=>s+r.ha,0);
+  $("sN").textContent = !fields.length ? "–" : on.length===fields.length ? `${fields.length} · ${ha1(ha)} ha` : `${on.length} af ${fields.length} · ${ha1(onHa)} ha`;
+  const ready = fields.filter(r=>r.flags && !skipped.has(r.key));
+  if(!ready.length){ for(const id of ["sSup","sPerm"]) $(id).textContent="–"; return; }
+  let sup=0, perm=0;
+  for(const r of ready){ const p = proposals(r); sup += p.T.support; if(p.once.some(o=>o.ok && o.id==="pe")) perm++; }
+  $("sSup").textContent = kr(sup);
+  $("sPerm").textContent = `${perm} marker`;
+}
+function renderDetail(){
+  const r = fields.find(f=>f.key===selected), el = $("detail");
+  if(!r){ el.innerHTML = '<p class="status">Klik på en mark for at tage den med eller ud – fx hvis du kun køber en del af jorden. Klik på en række i tabellen nedenfor for detaljer.</p>'; return; }
+  const head = `<h3>Mark ${esc(r.props.Marknr)} · ${ha1(r.ha)} ha · ${esc(r.props.Afgroede)}</h3>`;
+  if(!r.flags){ el.innerHTML = head + '<p class="status">Tjekker kortlag …</p>'; return; }
+  const p = proposals(r), T = p.T;
+  const boxes = `<label class="chk small"><input type="checkbox" id="skipF" ${skipped.has(r.key)?"checked":""}> Udelad marken</label>
+    <label class="chk small"><input type="checkbox" id="rentF" ${isRented(r)?"checked":""}> Marken er forpagtet</label>`;
+  const now = `<div class="ledger">` + T.lines.map(l=>line(esc(l.n), l.v?kr(l.v):"–")).join("") + line("I alt pr. år", kr(T.support), "sum") + `</div>`;
+  const yr = p.yearly.filter(x=>x.ok).map(x=>`<div class="line"><span class="k">${x.nm}<span class="why">${x.why}</span></span><span class="dots"></span><span class="v ${x.d>=0?"pos":"neg"}">${x.d>=0?"+":"−"}${kr(Math.abs(x.d))}</span></div>`).join("");
+  const once = p.once.filter(x=>x.ok).map(x=>`<div class="line"><span class="k">${x.nm} (engang)<span class="why">${x.why}${x.loss>0?` Mister ca. ${kr(x.loss)} i årlig støtte.`:""}</span></span><span class="dots"></span><span class="v">${kr(x.one)}</span></div>`).join("");
+  el.innerHTML = head + boxes + now + (yr?`<h3>Kunne også søge, ændring pr. år</h3><div class="ledger">${yr}</div>`:"") + (once?`<h3>Varige omlægninger</h3><div class="ledger">${once}</div>`:"");
+}
+function toggle(key){
+  skipped.has(key) ? skipped.delete(key) : skipped.add(key);
+  selected = key; redrawMap(); render();
+}
+function select(key){
+  selected = key; redrawMap(); render();
+  const r = fields.find(f=>f.key===key);
+  if(r) map.fitBounds(L.geoJSON(r.feat).getBounds(),{maxZoom:17,padding:[40,40]});
+}
+function redrawMap(){
+  fieldLayer.clearLayers();
+  fieldLayer.addData({type:"FeatureCollection",features:fields.map(r=>({...r.feat,properties:{...r.feat.properties,_key:r.key,_sel:r.key===selected,_off:skipped.has(r.key)}}))});
+  ensureDefs();
+}
+
+// ---------- events ----------
+$("detail").addEventListener("change",e=>{
+  if(!selected) return;
+  if(e.target.id==="skipF"){ e.target.checked ? skipped.add(selected) : skipped.delete(selected); redrawMap(); render(); }
+  if(e.target.id==="rentF"){ tenureOverride.set(selected, e.target.checked ? "rent" : "own"); render(); }
+});
+$("rows").addEventListener("click",e=>{ const tr=e.target.closest("tr[data-k]"); if(!tr) return; if(e.target.classList.contains("inc")) toggle(tr.dataset.k); else select(tr.dataset.k); });
+$("assume").addEventListener("input",render);
+$("pform").addEventListener("input",e=>{ if(["pBase","pVeg","pFruit"].includes(e.target.id)) planTouched = true; renderPlan(); });
+$("addrInfo").addEventListener("click",async e=>{
+  const b = e.target.closest("button[data-cvr]"); if(!b) return;
+  b.disabled = true;
+  fields = []; selected = null; skipped.clear(); tenureOverride.clear(); planTouched = false; redrawMap(); render(); // show that company's farm on its own
+  try{ await loadByCvr(b.dataset.cvr); }catch(err){ setStatus("Kunne ikke hente marker: " + err.message + "."); }
+  b.disabled = false;
+});
+$("aform").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const t = $("q").value.trim(); if(!t){ setStatus("Skriv en adresse eller et CVR-nummer."); return; }
+  if(!CFG.api && !CFG.key){ try{ localStorage.setItem("dfKey", keyIn.value.trim()); }catch(err){} }
+  $("goAdr").disabled = true;
+  const digits = t.replace(/\s/g,"");
+  try{
+    if(/^\d{8}$/.test(digits)){ resetAll(); await loadByCvr(digits); }
+    else await loadByAddress(t);
+  }catch(err){ setStatus("Kunne ikke slå op: " + err.message + "."); }
+  $("goAdr").disabled = false;
+});
+$("allOn").addEventListener("click",()=>{ skipped.clear(); redrawMap(); render(); });
+$("allOff").addEventListener("click",()=>{ for(const r of fields) skipped.add(r.key); redrawMap(); render(); });
+$("print").addEventListener("click",()=>window.print());
+$("clear").addEventListener("click",()=>{ resetAll(); setStatus("Ryddet. Søg igen eller klik på en mark."); });
+map.on("click",async e=>{
+  if(map.getZoom()<14){ setStatus("Zoom længere ind for at vælge en mark."); return; }
+  try{ await loadAtPoint(e.latlng); }catch(err){ setStatus("Kunne ikke hente marken: " + err.message); }
+});
+$("rates").innerHTML = Object.values(RATES).map(r=>`<tr><td>${r.n}</td><td class="n">${r.v.toLocaleString("da-DK")} ${r.u}</td><td><a href="${r.src}" target="_blank" rel="noopener">${r.s}</a></td></tr>`).join("");
+$("qList").innerHTML = CFG.examples.map(x=>`<option value="${esc(x)}">`).join("");
+render();
+// A link like ?q=Mølgårdvej+28,+7173+Vonge opens straight on that address.
+const startQ = new URLSearchParams(location.search).get("q") || CFG.start;
+if(startQ){ $("q").value = startQ; $("aform").requestSubmit(); }
+// Embedded on okohaven.dk/jordtjek: tell the page how tall Jordtjek is, so the frame never needs its own scrollbar.
+if(window.parent !== window){
+  const send = () => window.parent.postMessage({jordtjekHeight: document.documentElement.scrollHeight}, "*");
+  new ResizeObserver(send).observe(document.body); send();
+}
+window.__app = {loadByCvr, loadByAddress, fields:()=>fields, proposals, vppCheck};
+</script>
+</body>
+</html>
