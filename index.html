@@ -50,7 +50,8 @@ label.f{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
 input,select{font:inherit;font-family:var(--mono);background:#f7faf6;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
 input:focus,select:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
 #q{width:100%}
-label.f.qf{flex:0 1 30rem}
+label.f.qf{flex:1 1 16rem;max-width:30rem}
+.btns{display:flex;gap:10px;flex:none}
 input[type=number]{width:6.5rem;text-align:right}
 input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;padding:0}
 button{font:inherit;font-weight:600;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:9px 18px;cursor:pointer;transition:background .15s,box-shadow .15s}
@@ -178,8 +179,7 @@ footer .shop a{color:#fff;font-weight:600}
   <form class="search" id="aform">
     <label class="f qf" for="q">Adresse eller CVR-nummer<input id="q" placeholder="Vejnavn, husnummer og postnummer – eller CVR" autocomplete="street-address" list="qList"></label>
     <label class="f keyrow" for="dfKey" id="keyRow" hidden>Datafordeler-nøgle<input id="dfKey" type="password" size="14" autocomplete="off" spellcheck="false"></label>
-    <button id="goAdr" type="submit">Tjek jorden</button>
-    <button id="clear" type="button" class="ghost">Ryd</button>
+    <span class="btns"><button id="goAdr" type="submit">Tjek jorden</button><button id="clear" type="button" class="ghost">Ryd</button></span>
     <datalist id="qList"></datalist>
   </form>
   <p class="status" id="status" style="margin-top:10px">Du kan også zoome ind og klikke på en mark på kortet – eller springe direkte til <a href="#plan">regnestykket for dit eget lille landbrug</a>.</p>
