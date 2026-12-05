@@ -28,13 +28,18 @@
     root.innerHTML = `<style>:host{all:initial;display:block}\n${leafletCss}\n${styles}\n.jt{padding:0;background:transparent}</style>` +
       `<div class="jt">${doc.body.innerHTML}</div>`;
     window.JORDTJEK_ROOT = root;
+    // If the page already has a "Jordtjek" title, don't repeat the tool's big heading.
+    if ([...document.querySelectorAll("h1")].some(h => /jordtjek/i.test(h.textContent))) {
+      const brand = root.querySelector(".brand"); if (brand) brand.style.display = "none";
+    }
 
     // Run the tool's scripts in order: config, libraries, then the app.
     for (const s of scripts) {
       await new Promise((resolve, reject) => {
         const el = document.createElement("script");
         if (s.getAttribute("src")) { el.src = new URL(s.getAttribute("src"), base).href; el.onload = resolve; el.onerror = reject; }
-        else { el.textContent = s.textContent; }
+        // Inside its own function, so names like $ can't clash with the website's scripts.
+        else { el.textContent = "(function(){\n" + s.textContent + "\n})();"; }
         document.head.appendChild(el);
         if (!s.getAttribute("src")) resolve();
       });
