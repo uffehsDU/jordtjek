@@ -3,5 +3,5 @@
 //      Leave it empty only for local testing: the page then asks for a key in the browser.
 window.JORDTJEK_CONFIG = {
   api: "https://jordtjek-api.uffehs.workers.dev",
-  examples: ["Mølgårdvej 28, 7173 Vonge", "Gl. Aalborgvej 40, 8830 Tjele"]
+  examples: ["Mølgårdvej 28, 7173 Vonge"]
 };

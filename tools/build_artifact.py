@@ -19,7 +19,7 @@ def rep(a, b):
 rep('<link rel="stylesheet" href="lib/leaflet.css">',
     '<style>\n' + open(os.path.join(ROOT, 'lib/leaflet.css'), encoding='utf-8').read() + '\n</style>')
 cfg = {"key": "snapshot", "tiles": False, "start": "Mølgårdvej 28, 7173 Vonge",
-       "examples": ["Mølgårdvej 28, 7173 Vonge", "Gl. Aalborgvej 40, 8830 Tjele", "37193690"]}
+       "examples": ["Mølgårdvej 28, 7173 Vonge", "37193690"]}
 rep('<script src="config.js"></script>', '''<script>
 window.JORDTJEK_CONFIG = %s;
 // The demo answers map server and Datafordeler calls from data.json, recorded ahead of time.
@@ -37,8 +37,8 @@ window.JORDTJEK_CONFIG = %s;
 })();
 </script>''' % json.dumps(cfg, ensure_ascii=False))
 rep('<p class="status" id="status" style="margin-top:10px">',
-    '<p class="small muted" style="margin:10px 0 0">Testudgave med data hentet 4. december 2026. Prøv <b>Mølgårdvej 28, 7173 Vonge</b>, '
-    '<b>Gl. Aalborgvej 40, 8830 Tjele</b> eller CVR <b>37193690</b>. Uden luftfoto i denne udgave.</p>\n'
+    '<p class="small muted" style="margin:10px 0 0">Testudgave med data hentet 4. december 2026. Prøv <b>Mølgårdvej 28, 7173 Vonge</b> '
+    'eller CVR <b>37193690</b>. Uden luftfoto i denne udgave.</p>\n'
     '  <p class="status" id="status" style="margin-top:10px">')
 
 rep('<div class="layers noprint">', '<div class="layers noprint" style="display:none">')  # map layers need the live map server
