@@ -155,90 +155,25 @@ Sig til Claude Code, når det er gjort – så sættes domænet på GitHub Pages
 
 ## C. Siden okohaven.dk/jordtjek i WordPress
 
-Log ind på WordPress-admin på okohaven.dk (som administrator – ellers fjerner WordPress scriptet). Prompt:
+Siden findes allerede som kladde (side-id 15825). Log ind på WordPress-admin som administrator. Prompt:
 
 ````text
-In this WordPress admin, create a new PAGE (not a post) as a DRAFT. Do not publish it.
+In this WordPress admin, edit the existing draft PAGE with ID 15825
+(https://okohaven.dk/wp-admin/post.php?post=15825&action=edit). Keep it as a draft – do not publish.
 
-- Title: Jordtjek – hvad kan jorden give?
-- Slug / permalink: jordtjek
-- If the theme offers a full-width template, choose it.
-- Content: three blocks in this order:
-  1. A normal text/paragraph block group with "Blok 1" text below (keep headings, bold and the bullet list).
-  2. A "Custom HTML" block with exactly the HTML code under "Blok 2" (copy it character for character).
-  3. A normal text block group with the "Blok 3" text below.
-- If Yoast SEO is installed: set the SEO title and meta description given below.
-- Save as draft, open the preview, and tell me whether the Jordtjek tool shows inside the page.
+1. Delete ALL existing content blocks on the page (all text blocks and the old Custom HTML block with an iframe).
+2. Add ONE "Custom HTML" block containing exactly these two lines:
+   <div id="jordtjek"></div>
+   <script src="https://uffehsdu.github.io/jordtjek/embed.js" defer></script>
+3. Title: "Jordtjek – hvad kan jorden give?"  Slug: "jordtjek".
+   If the page settings or theme offer "full width" and/or "hide title", turn them on.
+4. If Yoast SEO is installed, set:
+   SEO title: Jordtjek: Hvilken støtte kan jorden give et lille landbrug? | Økohaven
+   Meta description: Skriv adressen på en landejendom og se, hvilken offentlig støtte jorden kan give et lille landbrug – med grøntsager, frugt og bær, dyr på græs eller det hele. Gratis skøn fra Økohaven.
+5. Save the draft, open Preview, wait 5 seconds and tell me:
+   - whether the Jordtjek tool shows (heading "Jordtjek – Hvad kan jorden give?", a search field and a map),
+   - whether any other text or an empty frame is still on the page.
 Do not change any other pages, menus, plugins or settings.
-
-# Siden på okohaven.dk/jordtjek
-
-Opret en ny **side** i WordPress (Sider → Tilføj ny):
-
-- **Titel:** Jordtjek – hvad kan jorden give?
-- **Permalink / slug:** `jordtjek`
-- **Skabelon:** fuld bredde, hvis temaet har den.
-- **Yoast SEO-titel:** Jordtjek: Hvilken støtte kan jorden give? Gratis tjek af landbrugsjord | Økohaven
-- **Yoast meta-beskrivelse:** Skriv adressen på en landejendom og se, hvilken offentlig støtte jorden kan give – især til grønt, frugt og bær. Gratis skøn for dig, der vil starte et lille landbrug.
-
-Siden består af tre blokke: tekst, værktøjet (en **Brugerdefineret HTML**-blok) og tekst.
-
----
-
-## Blok 1 – tekst (over værktøjet)
-
-> **Drømmer du om at dyrke grønt, frugt eller bær?**
->
-> Danmark skal producere mere af sin egen mad – og mange af de nye producenter starter i det små. Men hvad giver jorden egentlig, før der er solgt én kasse grøntsager?
->
-> Med Jordtjek skriver du adressen på en landejendom eller et CVR-nummer og ser:
->
-> - hvilke marker der hører til ejendommen, og hvad de bruges til i dag
-> - hvilken offentlig støtte jorden får i dag
-> - hvad den kunne give, hvis du dyrkede grønt, frugt og bær – økologisk eller ej
-> - hvilke ordninger du kan søge, fra grundbetaling til etableringsstøtte for unge
->
-> Klik marker til og fra, hvis du kun køber eller lejer en del af jorden.
-
-## Blok 2 – Brugerdefineret HTML (værktøjet)
-
-```html
-<iframe id="jordtjek" src="https://uffehsdu.github.io/jordtjek/" title="Jordtjek"
-  style="width:100%;border:0;min-height:1400px;display:block" loading="lazy"></iframe>
-<script>
-  // Jordtjek reports its height, so the page scrolls as one page.
-  window.addEventListener("message", function (e) {
-    if ((e.origin === "https://uffehsdu.github.io" || e.origin === "https://jordtjek.okohaven.dk") && e.data && e.data.jordtjekHeight) {
-      document.getElementById("jordtjek").style.height = (e.data.jordtjekHeight + 20) + "px";
-    }
-  });
-</script>
-```
-
-Værktøjet ligger på GitHub Pages (`https://uffehsdu.github.io/jordtjek/`). Får I senere adressen
-`jordtjek.okohaven.dk` (se `CHROME.md`, del B), skift `src` til den.
-
-## Blok 3 – tekst (under værktøjet)
-
-> **Et skøn – ikke en garanti**
->
-> Jordtjek bygger på offentlige kort og Landbrugsstyrelsens satser. Din egen støtte afhænger af, hvad du søger, hvordan du dyrker, og myndighedernes afgørelse. Brug tallene som udgangspunkt for en snak med sælger, bank eller konsulent – og få rådgivning, før du køber jord eller søger tilskud.
->
-> **Ofte stillede spørgsmål**
->
-> **Hvor stort skal et areal være for at få støtte?**
-> Grundbetaling og de fleste arealordninger kræver mindst 2 ha på bedriften. Etableringsstøtte til unge afhænger ikke af arealet, men af arbejdstimer.
->
-> **Får jeg mere støtte for frugt og bær?**
-> Ja, hvis du dyrker økologisk: der er et frugt- og bærtillæg oven i den økologiske arealstøtte.
->
-> **Gælder det også, hvis jeg lejer jorden?**
-> De årlige ordninger kan søges af den, der dyrker jorden. Varige ændringer som skovrejsning kræver ejeren.
->
-> **Hvor kommer tallene fra?**
-> Kort og marker fra Landbrugsstyrelsen og Styrelsen for Grøn Arealomlægning og Vandmiljø, adresser og ejendomme fra Datafordeleren. Satserne opdateres hvert år, når de endelige satser kommer.
->
-> *Skal du i gang? Se [frø, redskaber og kasser i butikken](https://okohaven.dk).*
 ````
 
 Når kladden ser rigtig ud, kan du selv trykke Udgiv – og evt. tilføje siden i menuen.

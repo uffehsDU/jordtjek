@@ -7,6 +7,10 @@ Owner: Økohaven (okohaven.dk). Keep the tone plain Danish, no jargon, always "s
 - Never put the Datafordeler key in any committed file. Live site: key lives in the Cloudflare Worker (`worker/`).
   In a Claude session it is in the env var `DATAFORDELER_API_KEY`.
 - No crop margins / dækningsbidrag in the public version: amounts are public support only.
+- Never use the owner's address or CVR (or anyone's) as an example in the page, config or docs. The repo is public.
+- Audience: all small-scale farming – vegetables, fruit, berries, nuts and animals on grass. Not a shop: no sales boxes.
+- The tool is embedded on okohaven.dk/jordtjek with `embed.js` (shadow DOM, no iframe), so its text counts for
+  okohaven.dk in search. Code must look things up via `$()` / `ROOT`, never `document.getElementById`.
 - Design (chosen by the owner): white cards on a light green-grey background, green `--accent` with a carrot-orange
   highlight (`--carrot`), pill buttons, Archivo / IBM Plex Sans / IBM Plex Mono. The owner rejected an "old map /
   paper and ink" look as old-fashioned – keep it modern and light.
@@ -23,13 +27,13 @@ Owner: Økohaven (okohaven.dk). Keep the tone plain Danish, no jargon, always "s
 3. **Scheme rules** – requirement lists in `renderOptions()` and the plan notes in `renderPlan()`
    (e.g. etableringsstøtte opening dates, the 2 ha minimum, VPP rules).
 4. Test: `python3 -m http.server` + Playwright with a config that uses the key from the env var
-   (see `tools/record.mjs`), e.g. Mølgårdvej 28, 7173 Vonge (2026: 20 fields, 27.64 ha, ~107,400 kr/yr).
+   (see `tools/record.mjs`), with any farm address. Test both the page itself and `embed.js` inside another page.
 5. Optional: refresh the Claude artifact demo – `node tools/record.mjs out/data.json "<addr>"...` then
-   `python3 tools/build_artifact.py out/data.json out/artifact` and republish artifact LLcv2oE3ByNbXj1ZjKMJek.
+   `python3 tools/build_artifact.py out/data.json out/artifact "<addr>"` and republish artifact LLcv2oE3ByNbXj1ZjKMJek.
 
 ## Data notes
 - Datafordeler GraphQL v2: `https://graphql.datafordeler.dk/{DAR|MAT|CVR}/v2?apikey=…`; every query needs
   `virkningstid:`; results include history – keep rows with `registreringTil==null && virkningTil==null`.
 - `geodata.fvm.dk` WFS answers in ISO-8859-1; bbox in lat,lon order for WFS 2.0.
-- Calibration: CVR 37193690 (32 fields, 38.04 ha) gives ~107,900 kr excl. pleje; the real 2026 letter was 110,880 kr
-  (difference mostly omlægningstillæg, which the per-field model doesn't know).
+- The per-field model was checked against a real 2026 payment letter: within ~3 %, the gap being
+  omlægningstillæg, which the public maps don't show.

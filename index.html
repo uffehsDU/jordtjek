@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jordtjek – hvad kan jorden give?</title>
-<meta name="description" content="Skriv adressen på en landejendom og se, hvilken offentlig støtte jorden kan give – især hvis du vil dyrke grønt, frugt og bær. Et gratis skøn fra Økohaven.">
+<meta name="description" content="Skriv adressen på en landejendom og se, hvilken offentlig støtte jorden kan give et lille landbrug – med grøntsager, frugt og bær, dyr på græs eller det hele. Et gratis skøn fra Økohaven.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="lib/leaflet.css">
 <style>
 /* Jordtjek: the earlier card layout, with a fresher green and a carrot-orange highlight. */
-:root{
+:root,:host{
   --bg:#f1f5ef; --surface:#ffffff; --ink:#17251c; --muted:#5b6a60; --line:#dce4dc;
   --accent:#1f7a4d; --accent-dark:#165e3a; --accent-ink:#ffffff; --accent-soft:#e2f1e7;
   --carrot:#e8743b; --carrot-soft:#fdeadf; --good:#1f7a4d; --bad:#c2452d; --chip:#e8eee8;
@@ -18,7 +18,7 @@
   color-scheme:light;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;padding:24px max(16px,env(safe-area-inset-left)) 60px}
+.jt{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;padding:24px max(16px,env(safe-area-inset-left)) 60px}
 .wrap{max-width:1200px;margin:0 auto;display:grid;gap:22px}
 a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--carrot);outline-offset:2px}
@@ -156,33 +156,33 @@ footer .shop a{color:#fff;font-weight:600}
 .colophon{font-size:.8rem;color:var(--muted);padding-top:6px}
 
 @media print{
-  body{background:#fff;padding:0}
+  .jt{background:#fff;padding:0}
   .noprint,.leaflet-control-container,.search,.layers,details:not([open]),footer .shop{display:none!important}
   section{break-inside:avoid;box-shadow:none}
   #map{height:330px}
 }
 </style>
 </head>
-<body>
+<body class="jt">
 <div class="wrap">
 
 <header class="mast">
   <div class="top"><span class="pill">Beta · skøn, ikke garanti · satser 2026</span><span class="by">Et gratis værktøj fra <a href="https://okohaven.dk" target="_top">Økohaven</a></span></div>
   <div class="brand"><div class="word">Jord<span>tjek</span></div><div class="tagline">Hvad kan jorden give?</div></div>
-  <p class="lead">Overvejer du at købe, leje eller starte et lille landbrug? Skriv adressen eller CVR-nummeret og se, hvilken offentlig støtte jorden kan give – især hvis du vil dyrke <b>grønt, frugt og bær</b>.</p>
-  <p class="small muted" style="margin-top:8px">Danmark skal dyrke mere selv. Jordtjek er et udgangspunkt for snakken med sælger, bank eller konsulent – ikke en garanti. <a href="#forbehold">Læs forbeholdene</a>.</p>
+  <p class="lead">Overvejer du at købe, leje eller starte et lille landbrug – med grøntsager, frugt og bær, dyr på græs eller det hele? Skriv adressen eller CVR-nummeret og se, hvilken offentlig støtte jorden kan give.</p>
+  <p class="small muted" style="max-width:80ch;margin-top:4px">Danmark skal producere mere selv. I Økohaven tror vi på, at flere små landbrug skal have mulighed for at trives – og vi håber at se støtteordninger, der i højere grad bakker op om dem. Derfor har vi lavet Jordtjek: så du kan få et overblik over, hvad der kan være relevant for netop din jord. Det er et skøn og et udgangspunkt for snakken med sælger, bank eller konsulent – ikke en garanti. <a href="#forbehold">Læs forbeholdene</a>.</p>
 </header>
 
 <section>
   <div class="sh"><span class="no">1</span><h2>Find jorden</h2></div>
   <form class="search" id="aform">
-    <label class="f qf" for="q">Adresse eller CVR-nummer<input id="q" placeholder="Fx Mølgårdvej 28, 7173 Vonge" autocomplete="street-address" list="qList"></label>
+    <label class="f qf" for="q">Adresse eller CVR-nummer<input id="q" placeholder="Vejnavn, husnummer og postnummer – eller CVR" autocomplete="street-address" list="qList"></label>
     <label class="f keyrow" for="dfKey" id="keyRow" hidden>Datafordeler-nøgle<input id="dfKey" type="password" size="14" autocomplete="off" spellcheck="false"></label>
     <button id="goAdr" type="submit">Tjek jorden</button>
     <button id="clear" type="button" class="ghost">Ryd</button>
     <datalist id="qList"></datalist>
   </form>
-  <p class="status" id="status" style="margin-top:10px">Du kan også zoome ind og klikke på en mark på kortet – eller springe direkte til <a href="#plan">regnestykket for grønt, frugt og bær</a>.</p>
+  <p class="status" id="status" style="margin-top:10px">Du kan også zoome ind og klikke på en mark på kortet – eller springe direkte til <a href="#plan">regnestykket for dit eget lille landbrug</a>.</p>
   <div id="addrInfo"></div>
 </section>
 
@@ -213,15 +213,17 @@ footer .shop a{color:#fff;font-weight:600}
 </div>
 
 <section id="plan">
-  <div class="sh"><span class="no">3</span><h2>Hvis du dyrkede grønt, frugt og bær</h2></div>
-  <p style="max-width:70ch">Fordel jorden og se, hvilken støtte den kunne give med din drift. Arealet hentes fra de marker, du har valgt ovenfor – eller skriv selv antal hektar, hvis du ikke har en adresse endnu.</p>
+  <div class="sh"><span class="no">3</span><h2>Regn på dit eget lille landbrug</h2></div>
+  <p style="max-width:75ch;margin:0">Fordel jorden mellem grøntsager, frugt og bær og græs til dyr – og se, hvilken støtte den kunne give med din drift. Arealet hentes fra de marker, du har valgt ovenfor. Har du ikke en adresse endnu, så skriv bare antal hektar.</p>
   <div class="plan">
     <form class="inputs" id="pform" onsubmit="return false">
       <div class="row"><label for="pBase">Jord i alt</label><span><input id="pBase" type="number" min="0" step="0.1" value="5"><span class="u">ha</span></span></div>
       <div class="row"><label for="pVeg">Heraf grøntsager</label><span><input id="pVeg" type="number" min="0" step="0.1" value="2"><span class="u">ha</span></span></div>
-      <div class="row"><label for="pFruit">Heraf frugt og bær</label><span><input id="pFruit" type="number" min="0" step="0.1" value="1"><span class="u">ha</span></span></div>
-      <div class="row"><span class="muted">Resten: græs, afgræsning eller grøngødning</span><span class="v" style="font-family:var(--mono)" id="pRest">2,0 ha</span></div>
+      <div class="row"><label for="pFruit">Heraf frugt, bær og nødder</label><span><input id="pFruit" type="number" min="0" step="0.1" value="1"><span class="u">ha</span></span></div>
+      <div class="row"><span class="muted">Resten: græs, afgræsning og natur</span><span class="v" style="font-family:var(--mono)" id="pRest">2,0 ha</span></div>
       <div class="row"><label for="pOrg">Drift</label><select id="pOrg"><option value="conv">Lægger om til økologi</option><option value="org">Allerede økologisk</option><option value="no">Konventionel</option></select></div>
+      <label class="chk" id="pLowNRow"><input type="checkbox" id="pLowN"> Lav gødskning: højst 65 kg kvælstof pr. ha i snit</label>
+      <label class="chk"><input type="checkbox" id="pAnimals"> Græsset afgræsses – af egne dyr eller efter aftale med en dyreholder</label>
       <label class="chk"><input type="checkbox" id="pYoung"> Jeg er under 41 år og har relevant uddannelse eller erfaring</label>
       <div class="row" id="pHoursRow"><label for="pHours">Forventet arbejde</label><select id="pHours"><option value="full">Fuld tid (mindst 1.665 timer/år)</option><option value="part">Deltid (830–1.665 timer/år)</option></select></div>
     </form>
@@ -261,7 +263,7 @@ footer .shop a{color:#fff;font-weight:600}
   </div>
   <h3>Hvad beregningen ikke ved</h3>
   <ul class="notes">
-    <li>Beløbene er offentlig støtte. Indtægten fra det, du dyrker og sælger, er ikke regnet med – den er for grønt, frugt og bær normalt langt større end støtten.</li>
+    <li>Beløbene er offentlig støtte. Indtægten fra det, du producerer og sælger, er ikke regnet med – for de fleste små landbrug er den langt større end støtten.</li>
     <li>Tilmeldinger findes ved at sammenligne markens omrids med de offentlige kortlag. Midlertidig ekstensivering er ikke offentliggjort, så brak kan vælges som tilmeldt under Forudsætninger. Økologi er fra 2025-kortet.</li>
     <li>Ikke anmeldt jord er fundet ud fra markblokkene og regnet som om den blev søgt med grundbetaling. Kortet kan ikke se træer, krat eller våd jord.</li>
     <li>Om jorden er ejet eller forpagtet står ikke i de offentlige kort. Kun ejeren kan søge varige omlægninger, og 5-årige tilsagn kræver, at forpagtningen løber længe nok.</li>
@@ -270,7 +272,6 @@ footer .shop a{color:#fff;font-weight:600}
   </ul>
   <details style="margin-top:14px"><summary>Ordninger Jordtjek ikke regner på</summary>
     <div class="tw"><table><thead><tr><th>Ordning</th><th>Hvorfor ikke regnet</th></tr></thead><tbody>
-      <tr><td>Økologisk N-reduktionstillæg</td><td>Kræver en gødningsplan med lav kvælstoftilførsel. Sats i tabellen nedenfor.</td></tr>
       <tr><td><a href="https://lbst.dk/tilskud/tilskudsguide/2023-og-senere/tilskud-til-producentorganisationer-for-frugt-og-groent" target="_blank" rel="noopener">Producentorganisationer for frugt og grønt</a></td><td>Gælder medlemmer af en godkendt producentorganisation.</td></tr>
       <tr><td>Ø-støtte</td><td>Kun for små øer.</td></tr>
       <tr><td><a href="https://www.lbst.dk/tilskud/tilskudsguide/2023-og-senere/rydning-og-forberedelse-til-afgraesning-2026" target="_blank" rel="noopener">Rydning og forberedelse til afgræsning</a></td><td>Projekttilskud til hegn og rydning.</td></tr>
@@ -285,10 +286,9 @@ footer .shop a{color:#fff;font-weight:600}
 </section>
 
 <footer>
-  <div class="shop noprint">
-    <h2>Skal du i gang?</h2>
-    <p>Økohaven sælger frø, redskaber og kasser til dig, der vil dyrke selv – i haven eller på marken.</p>
-    <p style="margin:0"><a href="https://okohaven.dk" target="_top">Se butikken på okohaven.dk →</a></p>
+  <div class="shop">
+    <h2>Hjælp os med at gøre Jordtjek bedre</h2>
+    <p style="margin:0">Jordtjek er i beta. Mangler der en ordning, eller passer et tal ikke med det, du ved om din jord? Så hører vi gerne fra dig på <a href="https://okohaven.dk" target="_top">okohaven.dk</a>.</p>
   </div>
   <div class="colophon">
     Jordtjek er udviklet af Økohaven og er gratis at bruge. Data: Landbrugsstyrelsen / SGAV (marker, markblokke og kortlag 2026),
@@ -356,7 +356,8 @@ const FIELDS_LAYER = "Marker:Marker_2026", BLOCKS_LAYER = "Markblokke:Markblokke
 const ALL = {...LAYERS, ...CURRENT};
 const IN = 0.5; // a field counts as inside a layer when at least half of it lies inside
 
-const $ = id => document.getElementById(id);
+const ROOT = window.JORDTJEK_ROOT || document;   // set by embed.js when Jordtjek sits inside another page
+const $ = id => ROOT.getElementById(id);
 const kr = n => (Math.round(n/100)*100).toLocaleString("da-DK") + " kr";
 const ha1 = n => n.toLocaleString("da-DK",{minimumFractionDigits:2,maximumFractionDigits:2});
 const ha0 = n => n.toLocaleString("da-DK",{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -382,7 +383,7 @@ async function wfsOnce(params){
 const bboxParam = b => `${b[1]},${b[0]},${b[3]},${b[2]},urn:ogc:def:crs:EPSG::4326`; // lat,lon order for WFS 2.0
 
 // ---------- map ----------
-const map = L.map("map",{zoomControl:true}).setView([56.2,9.5],7);
+const map = L.map($("map"),{zoomControl:true}).setView([56.2,9.5],7);
 if(CFG.tiles){
   L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     {maxZoom:19,attribution:"Luftfoto © Esri · Kortdata © SGAV"}).addTo(map);
@@ -519,12 +520,12 @@ async function loadByAddress(text){
   const J = JSON.stringify, now = J(new Date().toISOString());
   const street = text.split(",")[0].trim();
   const post = (text.match(/\b(\d{4})\b(?!.*\d{4})/)||[])[1];
-  if(!/\d/.test(street) || street.length < 4){ setStatus("Skriv vejnavn og husnummer, fx “Mølgårdvej 28, 7173 Vonge”."); return; }
+  if(!/\d/.test(street) || street.length < 4){ setStatus("Skriv vejnavn og husnummer – og gerne postnummer."); return; }
   setStatus("Slår adressen op …");
   const d = await gql("DAR",`{ DAR_Husnummer(first:100, virkningstid:${now}, where:{ adgangsadressebetegnelse:{startsWith:${J(street)}} }){ nodes { id_lokalId adgangsadressebetegnelse jordstykke registreringTil virkningTil } } }`);
   let hits = d.DAR_Husnummer.nodes.filter(current).filter(n=>n.jordstykke);
   if(post) hits = hits.filter(n=>n.adgangsadressebetegnelse.includes(" "+post+" "));
-  if(!hits.length){ setStatus(`Fandt ikke “${text}”. Skriv vejnavn, husnummer og postnummer, fx “Mølgårdvej 28, 7173 Vonge”.`); return; }
+  if(!hits.length){ setStatus(`Fandt ikke “${text}”. Tjek stavningen, og skriv vejnavn, husnummer og postnummer.`); return; }
   if(hits.length>1){ setStatus("Adressen findes flere steder: " + hits.slice(0,5).map(h=>h.adgangsadressebetegnelse).join(" · ") + ". Tilføj postnummer."); return; }
   const adr = hits[0];
   resetAll();
@@ -811,21 +812,37 @@ function renderPlan(){
   const R = RATES, num = id => Math.max(0, parseFloat(String($(id).value).replace(",","."))||0);
   let base = num("pBase"), veg = num("pVeg"), fruit = num("pFruit");
   if(veg > base) veg = base; if(fruit > base-veg) fruit = Math.max(0, base-veg);
-  const rest = Math.max(0, base-veg-fruit);
-  $("pRest").textContent = ha0(rest) + " ha";
+  const grass = Math.max(0, base-veg-fruit);
+  $("pRest").textContent = ha0(grass) + " ha";
   const org = $("pOrg").value, isOrg = org!=="no", conv = org==="conv";
+  $("pLowNRow").style.display = isOrg ? "" : "none";
+  const lowN = isOrg && $("pLowN").checked, animals = $("pAnimals").checked;
   const young = $("pYoung").checked, full = $("pHours").value==="full";
   $("pHoursRow").style.display = young ? "" : "none";
   const gbOk = base >= 2;
-  // VPP: vegetables are eligible crops. Needs at least 0.30 ha and 5 % of the rotation, and at least two crop categories.
-  const vppOk = gbOk && veg >= 0.3 && veg >= 0.05*(veg+rest);
+  // What the map says about the chosen fields: grass in the climate-grass layer, and designated nature.
+  const sel = fields.filter(r=>!skipped.has(r.key) && r.flags);
+  const cat = r => category(r.props.Afgroede);
+  const mapMkg = sel.filter(r=>(r.flags.cMkg||0)>=IN && ["graes","perm"].includes(cat(r))).reduce((t,r)=>t+r.ha,0);
+  const mapNat = sel.filter(r=>Math.max(r.flags.p3||0, r.flags.n2000||0)>=IN || cat(r)==="natur").reduce((t,r)=>t+r.ha,0);
+  const natHa = Math.min(grass, mapNat);
+  const plejeHa = gbOk && animals ? natHa : 0;
+  // Nature care cannot be combined with organic basis support or climate grass on the same area.
+  const okoHa = isOrg && gbOk ? Math.max(0, base - plejeHa) : 0;
+  const mkgHa = gbOk ? Math.min(mapMkg, Math.max(0, grass - plejeHa)) : 0;
+  const vppOk = gbOk && veg >= 0.3 && veg >= 0.05*(veg+grass);
+  const nf = v => v.toLocaleString("da-DK");
   const rows = [
-    {n:"Grundbetaling", why:gbOk?`${ha0(base)} ha × ${R.grund.v.toLocaleString("da-DK")} kr`:"Kræver mindst 2 ha på bedriften", a:gbOk?base*R.grund.v:0, b:gbOk?base*R.grund.v:0},
-    {n:"Økologisk arealstøtte, basis", why:isOrg?`${ha0(base)} ha × ${R.okoB.v.toLocaleString("da-DK")} kr`:"Kun ved økologisk drift", a:isOrg&&gbOk?base*R.okoB.v:0, b:isOrg&&gbOk?base*R.okoB.v:0},
-    {n:"Omlægningstillæg", why:conv?`De første 2 år, mens jorden lægges om (${R.okoO.v.toLocaleString("da-DK")} kr/ha)`:"Kun mens jorden lægges om til økologi", a:conv&&gbOk?base*R.okoO.v:0, b:0},
-    {n:"Frugt- og bærtillæg", why:isOrg?`${ha0(fruit)} ha × ${R.okoF.v.toLocaleString("da-DK")} kr – økologisk frugt og bær`:"Kun ved økologisk drift", a:isOrg&&gbOk?fruit*R.okoF.v:0, b:isOrg&&gbOk?fruit*R.okoF.v:0},
-    {n:"Varieret planteproduktion", why:vppOk?`${ha0(veg)} ha grøntsager × ${R.vpp.v.toLocaleString("da-DK")} kr – kræver flere afgrødefamilier`:"Kræver mindst 0,3 ha grøntsager og 5 % af omdriften", a:vppOk?veg*R.vpp.v:0, b:vppOk?veg*R.vpp.v:0},
+    {n:"Grundbetaling", why:gbOk?`${ha0(base)} ha × ${nf(R.grund.v)} kr`:"Kræver mindst 2 ha på bedriften", a:gbOk?base*R.grund.v:0},
+    {n:"Økologisk arealstøtte, basis", why:isOrg?`${ha0(okoHa)} ha × ${nf(R.okoB.v)} kr${plejeHa?" – ikke på arealer med naturpleje":""}`:"Kun ved økologisk drift", a:okoHa*R.okoB.v},
+    {n:"Omlægningstillæg", why:conv?`De første 2 år, mens jorden lægges om (${nf(R.okoO.v)} kr/ha)`:"Kun mens jorden lægges om til økologi", a:conv?okoHa*R.okoO.v:0, only12:true},
+    {n:"Tillæg for lav gødskning", why:!isOrg?"Kun ved økologisk drift":lowN?`${ha0(base)} ha × ${nf(R.okoN.v)} kr – højst 65 kg udnyttet kvælstof pr. ha i snit`:"Kræver højst 65 kg udnyttet kvælstof pr. ha i snit – sæt flueben, hvis det passer", a:lowN&&gbOk?base*R.okoN.v:0},
+    {n:"Frugt-, bær- og nøddetillæg", why:isOrg?`${ha0(fruit)} ha × ${nf(R.okoF.v)} kr – økologisk frugt, bær og nødder`:"Kun ved økologisk drift", a:isOrg&&gbOk?fruit*R.okoF.v:0},
+    {n:"Varieret planteproduktion", why:vppOk?`${ha0(veg)} ha grøntsager × ${nf(R.vpp.v)} kr – kræver flere afgrødefamilier`:"Kræver mindst 0,3 ha grøntsager og 5 % af omdriften", a:vppOk?veg*R.vpp.v:0},
+    {n:"Miljø- og klimavenligt græs", why:mkgHa?`${ha0(mkgHa)} ha × ${nf(R.mkg.v)} kr – græs der ikke pløjes`:fields.length?"Ingen af græsmarkerne ligger i ordningens kortlag":"Kun græs i ordningens kortlag – find jorden ovenfor for at se det", a:mkgHa*R.mkg.v},
+    {n:"Naturpleje med afgræsning", why:plejeHa?`${ha0(plejeHa)} ha natur × ${nf(R.pleje.v)} kr – 5-årigt tilsagn`:natHa?`${ha0(natHa)} ha udpeget natur – kræver at arealet afgræsses`:fields.length?"Ingen udpegede naturarealer på de valgte marker":"Kun på udpeget natur – find jorden ovenfor for at se det", a:plejeHa*R.pleje.v},
   ];
+  for(const r of rows) r.b = r.only12 ? 0 : r.a;
   const A = rows.reduce((t,r)=>t+r.a,0), B = rows.reduce((t,r)=>t+r.b,0);
   $("planOut").innerHTML = `<div class="hd">Pr. år</div><div class="hd n">År 1–2</div><div class="hd n">Fra år 3</div>` +
     rows.map(r=>`<div>${r.n}</div><div class="n">${r.a?kr(r.a):"–"}</div><div class="n">${r.b?kr(r.b):"–"}</div><div class="why">${esc(r.why)}</div>`).join("") +
@@ -833,15 +850,16 @@ function renderPlan(){
     `<div class="why" style="border:0;padding-top:8px">Svarer til ca. ${kr(A/12)} om måneden de første år${base?` · ${kr(B/(base||1))} pr. ha fra år 3`:""}.</div>`;
   let notes = "";
   if(!gbOk) notes += `<p class="callout">Under 2 ha giver ikke arealstøtte. Etableringsstøtte og LAG-midler kan stadig være relevante.</p>`;
+  if(grass > 0) notes += `<p class="callout"><b>Dyr på græs:</b> Har du ikke selv dyr, kan du lave en aftale med en dyreholder i området om afgræsning – så holdes græs og natur i drift. Hegn og vandforsyning til afgræsning af naturarealer kan få op til 100 % i tilskud gennem <a href="https://lbst.dk/tilskud/tilskudsguide/2023-og-senere/rydning-og-forberedelse-til-afgraesning-2026" target="_blank" rel="noopener">Rydning og forberedelse til afgræsning</a>.</p>`;
   if(young){
     const amt = full ? R.etabF.v : R.etabD.v;
-    notes += `<div class="once"><div class="small muted" style="font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em;font-size:.7rem">Engangsbeløb · ikke med i tallene ovenfor</div>
+    notes += `<div class="once"><div class="small muted" style="font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;font-size:.7rem">Engangsbeløb · ikke med i tallene ovenfor</div>
       <div class="amt">${kr(amt)}</div>
       <p style="margin:4px 0 6px"><b>Etableringsstøtte til unge landbrugere og gartnere</b> – ${full?"heltidsvirksomhed (mindst 1.665 arbejdstimer om året)":"deltidsvirksomhed (830–1.665 arbejdstimer om året)"}.</p>
-      <ul class="small" style="margin:0 0 6px 18px;padding:0"><li>Under 41 år, når du søger, og relevant uddannelse eller erhvervserfaring</li><li>Virksomheden skal have aktivt CVR-nummer og ligge i et landdistrikt</li><li>Gartnerier kan søge. Grøntsager kræver mange timer pr. ha, så et lille areal kan godt nå timekravet</li><li>Ordningen åbner igen i 2027 (2026-runden lukkede 19. april)</li></ul>
+      <ul class="small" style="margin:0 0 6px 18px;padding:0"><li>Under 41 år, når du søger, og relevant uddannelse eller erhvervserfaring</li><li>Virksomheden skal have aktivt CVR-nummer og ligge i et landdistrikt</li><li>Både landbrug og gartnerier kan søge. Grøntsager og dyr kræver mange timer, så et lille areal kan godt nå timekravet</li><li>Ordningen åbner igen i 2027 (2026-runden lukkede 19. april)</li></ul>
       <a href="${ETAB}" target="_blank" rel="noopener">Læs vejledningen hos Landbrugsstyrelsen</a></div>`;
   }
-  notes += `<p class="callout">Tallene er støtte – ikke salg. Indtægten fra grøntsager, frugt og bær er normalt langt større end støtten, men afhænger af afsætning, jord og arbejde. Frugt og bær kræver også nogle år, før der er fuld høst.</p>`;
+  notes += `<p class="callout">Tallene er støtte – ikke salg. Indtægten fra det, du producerer, kommer oveni og afhænger af afsætning, jord og arbejde. Frugt og bær kræver nogle år, før der er fuld høst.</p>`;
   $("planNotes").innerHTML = notes;
 }
 
@@ -874,18 +892,22 @@ function renderOptions(){
     amt:`${kr(farm*R.grund.v)} pr. år`, sub:`${ha1(farm)} ha × ${R.grund.v.toLocaleString("da-DK")} kr`, commit:"Etårig",
     fit: tot>=2 ? ["ok","Over 2 ha – minimumsarealet er opfyldt"] : ["no",`Kun ${ha1(tot)} ha – kræver mindst 2 ha`],
     req:["Mindst 2 ha støtteberettiget areal på bedriften","Du skal være 'aktiv landbruger'","Landbrugsaktivitet (slåning, afgræsning, slæt) senest 25. oktober","Ansøg i Fællesskemaet i foråret (2026: 2. feb – 22. apr)"], src:G},
-   {tier:"Grønt, frugt og bær", hl:true, n:"Økologisk arealstøtte med frugt- og bærtillæg", what:"Dyrk økologisk – og få et ekstra tillæg på arealer med frugt og bær.",
-    amt:`${kr(farm*R.okoB.v)} pr. år + tillæg`, sub:`basis ${R.okoB.v.toLocaleString("da-DK")} kr/ha · frugt og bær + ${R.okoF.v.toLocaleString("da-DK")} kr/ha · omlægning + ${R.okoO.v.toLocaleString("da-DK")} kr/ha de første år`, commit:"Etårig – omlægningstillæg binder 3–5 år",
+   {tier:"Til små landbrug", hl:true, n:"Økologisk arealstøtte – med tillæg", what:"Driv jorden økologisk – med tillæg for frugt, bær og nødder, for lav gødskning og mens jorden lægges om.",
+    amt:`${kr(farm*R.okoB.v)} pr. år + tillæg`, sub:`basis ${R.okoB.v.toLocaleString("da-DK")} kr/ha · frugt, bær og nødder + ${R.okoF.v.toLocaleString("da-DK")} kr/ha · lav gødskning + ${R.okoN.v.toLocaleString("da-DK")} kr/ha · omlægning + ${R.okoO.v.toLocaleString("da-DK")} kr/ha de første år`, commit:"Etårig – omlægningstillæg binder 3–5 år",
     fit: oko>0 ? ["ok",`${ha1(oko)} ha er allerede økologiske`] : ["maybe","Kræver økologisk autorisation fra Landbrugsstyrelsen"],
-    req:["Bedriften skal være autoriseret økologisk (eller have søgt)","Kun gødning og midler godkendt til økologi","Frugt- og bærtillægget gælder arealer med frugttræer og bærbuske","Ikke på arealer med naturpleje, midlertidig ekstensivering eller vådområdetilsagn","Omlægningstillæg: arealet drives økologisk i 3 år efter (5 år ved 2 års tillæg)"], src:G},
-   {tier:"Grønt, frugt og bær", hl:true, n:"Varieret planteproduktion", what:"Dyrk grøntsager, kartofler, bælgsæd eller jordbær i et sædskifte med flere afgrødefamilier.",
+    req:["Bedriften skal være autoriseret økologisk (eller have søgt)","Kun gødning og midler godkendt til økologi","Frugt-, bær- og nøddetillægget gælder arealer, hvor hovedformålet er frugt, bær eller nødder","Tillæg for lav gødskning: højst 65 kg udnyttet kvælstof pr. ha i snit, og tilmelding til gødningsregnskab","Ikke på arealer med naturpleje, midlertidig ekstensivering eller vådområdetilsagn","Omlægningstillæg: arealet drives økologisk i 3 år efter (5 år ved 2 års tillæg)"], src:G},
+   {tier:"Til små landbrug", hl:true, n:"Varieret planteproduktion", what:"Dyrk grøntsager, kartofler, bælgsæd eller jordbær i et sædskifte med flere afgrødefamilier.",
     amt: v.allOk ? `${kr(v.pay)} pr. år` : `0 kr i dag`, sub:`${R.vpp.v.toLocaleString("da-DK")} kr/ha på grøntsager og andre berettigede afgrøder`, commit:"Etårig",
     fit: v.allOk ? ["ok","Opfylder kravene i dag"] : rotHa>0 ? ["maybe",`Opnås ved at dyrke mindst ${ha1(Math.max(0.3,0.05*rotHa))} ha grøntsager eller andre berettigede afgrøder`] : ["maybe","Kræver omdriftsjord"],
     req:["Flere afgrødekategorier afhængig af omdriftsareal (under 20 ha: mindst 2)","Berettigede afgrøder på mindst 5 % og 0,30 ha","Græs, majs, raps og korn tæller ikke som berettigede"], src:G},
-   {tier:"Grønt, frugt og bær", hl:true, n:"Etableringsstøtte til unge landbrugere og gartnere", what:"Engangsstøtte til dig under 41 år, der starter eller lige har startet et landbrug eller gartneri.",
+   {tier:"Til små landbrug", hl:true, n:"Etableringsstøtte til unge landbrugere og gartnere", what:"Engangsstøtte til dig under 41 år, der starter eller lige har startet et landbrug eller gartneri.",
     amt:`${kr(R.etabD.v)} – ${kr(R.etabF.v)} engang`, sub:"deltid (830–1.665 timer/år) eller fuld tid (mindst 1.665 timer/år)", commit:"Søges én gang · åbner igen i 2027",
     fit:["maybe","Afhænger af din alder, uddannelse og arbejdstimer – ikke af jorden"],
     req:["Under 41 år, når du søger","Relevant uddannelse eller dokumenteret erhvervserfaring","Aktivt CVR-nummer og produktion i et landdistrikt","Du skal være driftsleder og eje mindst 25 % af virksomheden"], src:ETAB},
+   {tier:"Dyr og afgræsning", hl:true, n:"Rydning og forberedelse til afgræsning", what:"Tilskud til hegn, låger, vandforsyning og rydning, så naturarealer kan afgræsses.",
+    amt:"op til 100 % af udgiften", sub:"projekttilskud – søges før du går i gang", commit:"Engangsprojekt",
+    fit: natHa>0 ? ["ok",`${ha1(natHa)} ha er udpeget natur – kan være relevant`] : ["maybe","Kræver naturarealer, der skal afgræsses"],
+    req:["Arealet skal kunne afgræsses bagefter – med egne dyr eller efter aftale med en dyreholder","Rydning må kun ske 15. juli – 31. marts","Søges som projekt hos Landbrugsstyrelsen, før arbejdet starter","Kombineres typisk med naturpleje (5-årigt tilsagn)"], src:"https://lbst.dk/tilskud/tilskudsguide/2023-og-senere/rydning-og-forberedelse-til-afgraesning-2026"},
    {tier:"Lille indsats", n:"Miljø- og klimavenligt græs", what:"Lad eksisterende græsmarker ligge uden at pløje eller harve.",
     amt:`${kr(Math.min(grass,mkgMap)*R.mkg.v)} pr. år`, sub:`${ha1(Math.min(grass,mkgMap))} ha i ordningens kortlag`, commit:"Etårig",
     fit: mkgMap>0 ? ["ok",`${ha1(mkgMap)} ha ligger i kortlaget for ordningen`] : ["no","Ingen marker ligger i ordningens kortlag"],
@@ -1016,14 +1038,17 @@ map.on("click",async e=>{
 $("rates").innerHTML = Object.values(RATES).map(r=>`<tr><td>${r.n}</td><td class="n">${r.v.toLocaleString("da-DK")} ${r.u}</td><td><a href="${r.src}" target="_blank" rel="noopener">${r.s}</a></td></tr>`).join("");
 $("qList").innerHTML = CFG.examples.map(x=>`<option value="${esc(x)}">`).join("");
 render();
-// A link like ?q=Mølgårdvej+28,+7173+Vonge opens straight on that address.
+// A link like ?q=<address> opens straight on that address.
 const startQ = new URLSearchParams(location.search).get("q") || CFG.start;
 if(startQ){ $("q").value = startQ; $("aform").requestSubmit(); }
 // Embedded on okohaven.dk/jordtjek: tell the page how tall Jordtjek is, so the frame never needs its own scrollbar.
-if(window.parent !== window){
+if(!window.JORDTJEK_ROOT && window.parent !== window){
   const send = () => window.parent.postMessage({jordtjekHeight: document.documentElement.scrollHeight}, "*");
   new ResizeObserver(send).observe(document.body); send();
 }
+// In-page links (#forbehold, #plan) also work when Jordtjek is embedded.
+ROOT.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if(!a) return;
+  const t = $(a.getAttribute("href").slice(1)); if(t){ e.preventDefault(); t.scrollIntoView({behavior:"smooth"}); } });
 window.__app = {loadByCvr, loadByAddress, fields:()=>fields, proposals, vppCheck};
 </script>
 </body>

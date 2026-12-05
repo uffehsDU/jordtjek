@@ -3,12 +3,12 @@
 The artifact viewer cannot call outside servers, so the demo answers the map server and
 Datafordeler calls from a file of recorded responses (data.json, made by record.mjs).
 
-    python3 tools/build_artifact.py <data.json> <out-dir>
+    python3 tools/build_artifact.py <data.json> <out-dir> ["<address or CVR to show first>" ...]
 """
 import json, os, shutil, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-data, out = sys.argv[1], sys.argv[2]
+data, out, examples = sys.argv[1], sys.argv[2], sys.argv[3:]
 s = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
 
 def rep(a, b):
@@ -18,8 +18,7 @@ def rep(a, b):
 
 rep('<link rel="stylesheet" href="lib/leaflet.css">',
     '<style>\n' + open(os.path.join(ROOT, 'lib/leaflet.css'), encoding='utf-8').read() + '\n</style>')
-cfg = {"key": "snapshot", "tiles": False, "start": "Mølgårdvej 28, 7173 Vonge",
-       "examples": ["Mølgårdvej 28, 7173 Vonge", "37193690"]}
+cfg = {"key": "snapshot", "tiles": False, "start": examples[0] if examples else "", "examples": examples}
 rep('<script src="config.js"></script>', '''<script>
 window.JORDTJEK_CONFIG = %s;
 // The demo answers map server and Datafordeler calls from data.json, recorded ahead of time.
@@ -37,9 +36,8 @@ window.JORDTJEK_CONFIG = %s;
 })();
 </script>''' % json.dumps(cfg, ensure_ascii=False))
 rep('<p class="status" id="status" style="margin-top:10px">',
-    '<p class="small muted" style="margin:10px 0 0">Testudgave med data hentet 4. december 2026. Prøv <b>Mølgårdvej 28, 7173 Vonge</b> '
-    'eller CVR <b>37193690</b>. Uden luftfoto i denne udgave.</p>\n'
-    '  <p class="status" id="status" style="margin-top:10px">')
+    '<p class="small muted" style="margin:10px 0 0">Testudgave med data hentet ' + "4. december 2026" + '. Kun de adresser, der er hentet til testen, virker.'
+    ' Uden luftfoto i denne udgave.</p>\n  <p class="status" id="status" style="margin-top:10px">')
 
 rep('<div class="layers noprint">', '<div class="layers noprint" style="display:none">')  # map layers need the live map server
 

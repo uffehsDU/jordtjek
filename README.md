@@ -12,7 +12,7 @@ Jordtjek giver et skøn, ikke en garanti. Det er et udgangspunkt for en snak med
 |---|---|---|
 | The tool | `index.html` (+ `config.js`, `lib/`), served by GitHub Pages at `uffehsdu.github.io/jordtjek` (later `jordtjek.okohaven.dk`) | One static page. No build step. |
 | Key proxy | `worker/` – a Cloudflare Worker | Holds the Datafordeler key so it never reaches the browser |
-| Page on the shop | `okohaven.dk/jordtjek` – a WordPress page, text in `wordpress/side.md` | Intro text for search engines + the tool in a frame |
+| Page on the shop | `okohaven.dk/jordtjek` – a WordPress page, text in `wordpress/side.md` | Only the tool, shown in the page with `embed.js` (no iframe), so its text counts for okohaven.dk |
 | Demo | `tools/build_artifact.py` | Builds an offline version with recorded data for a Claude artifact |
 
 Data: field maps and theme layers from Landbrugsstyrelsen/SGAV (`geodata.fvm.dk`, open, no key);

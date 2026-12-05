@@ -1,6 +1,6 @@
 // Records the live answers Jordtjek gets for a few addresses, for the artifact demo (build_artifact.py).
 // Needs Playwright and the Datafordeler key in DATAFORDELER_API_KEY. The key is never written to the output.
-//   node tools/record.mjs out/data.json "Mølgårdvej 28, 7173 Vonge" "<anden adresse>"
+//   node tools/record.mjs out/data.json "<adresse 1>" "<adresse 2>"
 import { createRequire } from "module"; const { chromium } = createRequire(import.meta.url)("playwright");
 import fs from "fs"; import http from "http"; import path from "path"; import { fileURLToPath } from "url";
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));

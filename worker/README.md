@@ -56,7 +56,7 @@ if okohaven.dk's DNS is on Cloudflare.
 ```bash
 curl -s -X POST https://jordtjek-api.uffehs.workers.dev/DAR \
   -H "Origin: https://uffehsdu.github.io" -H "Content-Type: application/json" \
-  -d '{"query":"{ DAR_Husnummer(first:100, virkningstid:\"2026-12-01T00:00:00Z\", where:{ adgangsadressebetegnelse:{startsWith:\"Mølgårdvej 28\"} }){ nodes { id_lokalId adgangsadressebetegnelse jordstykke registreringTil virkningTil } } }"}'
+  -d '{"query":"{ DAR_Husnummer(first:100, virkningstid:\"2026-12-01T00:00:00Z\", where:{ adgangsadressebetegnelse:{startsWith:\"<vejnavn og husnummer>\"} }){ nodes { id_lokalId adgangsadressebetegnelse jordstykke registreringTil virkningTil } } }"}'
 ```
 
 Cloudflare's free plan allows 100,000 requests a day. One address lookup uses about 8.
