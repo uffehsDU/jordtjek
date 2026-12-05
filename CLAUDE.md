@@ -23,7 +23,8 @@ Owner: Økohaven (okohaven.dk). Keep the tone plain Danish, no jargon, always "s
 2. **Map layers** – names end in a year (`Marker_2026`, `..._2026`). List what exists with
    `https://geodata.fvm.dk/geoserver/ows?service=WFS&version=2.0.0&request=GetCapabilities` and move to the
    new year when the layer is published (usually spring). Update `FIELDS_LAYER`, `BLOCKS_LAYER`, `LAYERS`, `CURRENT`,
-   the "2026" texts in the page, and the header line "Satser for ansøgningsåret …".
+   the "2026" texts in the page, and the header line "Satser for ansøgningsåret …". The PE reference map
+   (`Referencekort_PE_2022_2024`) changes when the scheme's reference period changes.
 3. **Scheme rules** – requirement lists in `renderOptions()` and the plan notes in `renderPlan()`
    (e.g. etableringsstøtte opening dates, the 2 ha minimum, VPP rules).
 4. Test: `python3 -m http.server` + Playwright with a config that uses the key from the env var
@@ -32,6 +33,14 @@ Owner: Økohaven (okohaven.dk). Keep the tone plain Danish, no jargon, always "s
    `python3 tools/build_artifact.py out/data.json out/artifact "<addr>"` and republish artifact LLcv2oE3ByNbXj1ZjKMJek.
 
 ## Data notes
+- Permanent ekstensivering (2026 rules, SGAV guidance March 2026): rate depends on (a) the targeted area
+  `Udpegningskort_Permanent_Ekstensivering_<year>` (`Sats_kode` 2 = høj: kulstofrig / vådområdepotentiale,
+  1 = lav) and (b) the official reference map `Engangskompensation:Referencekort_PE_2022_2024` (`Arealtype`
+  "Omdrift" = omdrift at least one year in 2022-24 → 82.500/59.500; "Permanent graes" → 35.500/27.000).
+  Land not in the reference map can't apply. Check both layer names when the scheme is reopened.
+- Address search: DAR `startsWith` is case-sensitive and returns max 100 rows incl. history, so the page searches
+  the most specific prefix first ("Vej 12, 8000", "Vej 12,", "Vej 12") and capitalises words.
+- Companies: only CVRs that farm fields on the property are shown; other businesses at the address are not.
 - Datafordeler GraphQL v2: `https://graphql.datafordeler.dk/{DAR|MAT|CVR}/v2?apikey=…`; every query needs
   `virkningstid:`; results include history – keep rows with `registreringTil==null && virkningTil==null`.
 - `geodata.fvm.dk` WFS answers in ISO-8859-1; bbox in lat,lon order for WFS 2.0.

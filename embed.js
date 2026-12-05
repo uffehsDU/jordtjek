@@ -28,9 +28,12 @@
     root.innerHTML = `<style>:host{all:initial;display:block}\n${leafletCss}\n${styles}\n.jt{padding:0;background:transparent}</style>` +
       `<div class="jt">${doc.body.innerHTML}</div>`;
     window.JORDTJEK_ROOT = root;
-    // If the page already has a "Jordtjek" title, don't repeat the tool's big heading.
-    if ([...document.querySelectorAll("h1")].some(h => /jordtjek/i.test(h.textContent))) {
+    // If the page already has a "Jordtjek" title (the page's h1, which search engines read), give it the
+    // tool's logo look and hide the tool's own copy, so the name shows once. The h1 keeps its text.
+    const h1 = [...document.querySelectorAll("h1")].find(h => /jordtjek/i.test(h.textContent));
+    if (h1) {
       const brand = root.querySelector(".brand"); if (brand) brand.style.display = "none";
+      styleTitle(h1);
     }
 
     // Run the tool's scripts in order: config, libraries, then the app.
@@ -50,3 +53,16 @@
     console.error("Jordtjek:", e);
   }
 })();
+
+// "Jordtjek – hvad kan jorden give?" -> big "Jord" + green "tjek", with the rest as a grey tagline.
+// Inline styles, so they win over the website's theme. The dash stays in the text for search engines.
+function styleTitle(h1) {
+  const m = h1.textContent.trim().match(/^jordtjek\s*[–—:-]?\s*(.*)$/i);
+  if (!m) return;
+  const rest = m[1] ? m[1].charAt(0).toUpperCase() + m[1].slice(1) : "";
+  const hidden = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";
+  h1.innerHTML =
+    `<span style="font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(2.2rem,5vw,3.2rem);line-height:1;letter-spacing:-.02em;color:#17251c">Jord<span style="color:#1f7a4d">tjek</span></span>` +
+    (rest ? `<span style="${hidden}"> – </span><span style="font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:clamp(1.1rem,2.4vw,1.5rem);color:#5b6a60;letter-spacing:normal;text-transform:none">${rest.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</span>` : "");
+  Object.assign(h1.style, {display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "6px 14px", textTransform: "none", margin: h1.style.margin || ""});
+}
