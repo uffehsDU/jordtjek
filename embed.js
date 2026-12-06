@@ -11,8 +11,8 @@
 
   try {
     const [page, leafletCss] = await Promise.all([
-      fetch(base + "index.html").then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }),
-      fetch(base + "lib/leaflet.css").then(r => r.text()),
+      fetch(base + "index.html", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }),
+      fetch(base + "lib/leaflet.css", { cache: "no-cache" }).then(r => r.text()),
     ]);
     const doc = new DOMParser().parseFromString(page, "text/html");
 

@@ -25,7 +25,7 @@ Owner: Økohaven (okohaven.dk). Keep the tone plain Danish, no jargon, always "s
    new year when the layer is published (usually spring). Update `FIELDS_LAYER`, `BLOCKS_LAYER`, `LAYERS`, `CURRENT`,
    the "2026" texts in the page, and the header line "Satser for ansøgningsåret …". The PE reference map
    (`Referencekort_PE_2022_2024`) changes when the scheme's reference period changes.
-3. **Scheme rules** – the scheme cards in `renderOptions()` (section 3, with "Med i mit forslag" ticks) and the proposal sums in `renderPlan()`
+3. **Scheme rules** – the questionnaire `QS` (section 3: each question's "Ja/Nej" text, requirements and links; map checks in `renderQuiz()`) and the proposal sums in `renderPlan()`
    (e.g. etableringsstøtte opening dates, the 2 ha minimum, VPP rules).
 4. Test: `python3 -m http.server` + Playwright with a config that uses the key from the env var
    (see `tools/record.mjs`), with any farm address. Test both the page itself and `embed.js` inside another page.
