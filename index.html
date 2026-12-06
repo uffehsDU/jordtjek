@@ -124,6 +124,7 @@ button:disabled{opacity:.5;cursor:wait}
 
 /* plan */
 #plan{background:linear-gradient(180deg,#fff 0,#fbfdf9 100%)}
+.planbox{display:grid;gap:12px;border-top:2px solid var(--line);padding-top:16px;margin-top:6px}
 .plan{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:24px;align-items:start}
 @media (max-width:900px){.plan{grid-template-columns:minmax(0,1fr)}}
 .plan .inputs{display:grid;gap:12px;border-radius:12px;padding:16px;background:var(--accent-soft);min-width:0}
@@ -151,7 +152,13 @@ button:disabled{opacity:.5;cursor:wait}
 .chip{font-family:var(--mono);font-size:.7rem;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--muted)}
 .chip.now{background:var(--accent);color:#fff}
 .opt.isnow{border-color:#9fcdb3}
-.opts{display:grid;gap:10px}
+.opt.on{box-shadow:inset 4px 0 0 var(--accent)}
+.opt .pick{display:inline-flex;gap:8px;align-items:center;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:6px 14px;justify-self:start;cursor:pointer}
+.opt .ctl{display:grid;gap:8px;background:var(--bg);border-radius:8px;padding:10px 12px;font-size:.9rem}
+.opt .ctl select{font-family:var(--body);max-width:100%;margin-left:6px}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,26rem),1fr));align-items:start}
+.opts>.grp{grid-column:1/-1}
+.opts>.opt{margin-top:0}
 .opt{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px;margin-top:8px}
 .opt.hl{border-color:#f4c3a6;background:#fffaf6}
 .opt .top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
@@ -225,6 +232,7 @@ footer .shop a{color:#fff;font-weight:600}
       <div class="legend">
         <span><i class="sw omd"></i>Med i beregningen</span><span><i class="sw off"></i>Fravalgt</span><span><i class="sw free"></i>Ikke anmeldt jord</span><span><i class="sw prop"></i>Ejendommens skel</span>
       </div>
+      <p class="small muted" id="mapNote" style="margin:0">Tallene er markernes numre, som i tabellen under 4. Hvor der ikke er plads, vises nummeret, når du zoomer ind eller klikker på marken.</p>
       <div class="layers noprint">
         <label><input type="checkbox" id="lyrMarker" checked>Alle marker 2026</label>
         <label><input type="checkbox" id="lyrToerv">Tørverig lavbund</label>
@@ -247,41 +255,37 @@ footer .shop a{color:#fff;font-weight:600}
 </div>
 
 <section id="plan">
-  <div class="sh"><span class="no">3</span><h2>Regn på dit eget lille landbrug</h2></div>
-  <p style="max-width:78ch;margin:0">Fordel jorden mellem det, du vil dyrke – og se, hvilken støtte den kunne give med din drift. Arealet hentes fra de marker, du har valgt ovenfor. Har du ikke en adresse endnu, så skriv bare antal hektar. Beløbene er i alt pr. år for hele arealet; satsen pr. hektar står under hver linje.</p>
-  <div class="plan">
-    <form class="inputs" id="pform" onsubmit="return false">
-      <p class="small muted" id="planFrom" hidden style="margin:0">Udfyldt ud fra det, markerne dyrkes med i 2026. Ret tallene til din egen plan.</p>
-      <div class="row"><label for="pBase">Jord i alt</label><span><input id="pBase" type="number" min="0" step="0.1" value="5"><span class="u">ha</span></span></div>
-      <div class="row"><label for="pVeg">Grøntsager og kartofler</label><span><input id="pVeg" type="number" min="0" step="0.1" value="2"><span class="u">ha</span></span></div>
-      <div class="row"><label for="pFruit">Frugt, bær og nødder</label><span><input id="pFruit" type="number" min="0" step="0.1" value="1"><span class="u">ha</span></span></div>
-      <div class="row"><label for="pFlower">Blomster</label><span><input id="pFlower" type="number" min="0" step="0.1" value="0"><span class="u">ha</span></span></div>
-      <div class="row"><label for="pGrain">Korn og bælgsæd</label><span><input id="pGrain" type="number" min="0" step="0.1" value="0"><span class="u">ha</span></span></div>
-      <div class="row"><label for="pOther">Andet, fx urter eller frø</label><span><input id="pOther" type="number" min="0" step="0.1" value="0"><span class="u">ha</span></span></div>
-      <div class="row"><label for="pGraze">Græs, som dyr afgræsser<span class="hint">egne dyr eller en dyreholders</span></label><span><input id="pGraze" type="number" min="0" step="0.1" value="2"><span class="u">ha</span></span></div>
-      <div class="row"><label for="pMow">Græs, der slås med maskine</label><span><input id="pMow" type="number" min="0" step="0.1" value="0"><span class="u">ha</span></span></div>
-      <div class="row rest" id="pRestRow"><span id="pRestLbl">Ikke fordelt</span><span class="v" id="pRest">0,0 ha</span></div>
-      <div class="row"><label for="pOrg">Drift</label><select id="pOrg"><option value="conv">Lægger om til økologi</option><option value="org">Allerede økologisk</option><option value="no">Konventionel</option></select></div>
-      <label class="chk" id="pLowNRow"><input type="checkbox" id="pLowN"> Lav gødskning: højst 65 kg kvælstof pr. ha i snit</label>
-      <label class="chk"><input type="checkbox" id="pYoung"> Jeg er under 41 år og har relevant uddannelse eller erfaring</label>
-      <div class="row stack" id="pHoursRow"><label for="pHours">Forventet arbejde</label><select id="pHours"><option value="full">Fuld tid (mindst 1.665 timer/år)</option><option value="part">Deltid (830–1.665 timer/år)</option></select></div>
-    </form>
-    <div>
-      <div class="cols" id="planOut"></div>
-      <div id="planNotes"></div>
+  <div class="sh"><span class="no">3</span><h2>Muligheder – og dit eget forslag</h2></div>
+  <p style="max-width:78ch;margin:0">Her er de offentlige ordninger, jorden kunne komme i betragtning til. <b>Sæt flueben ved dem, du kunne tænke dig</b> – så regner vi et forslag ud længere nede, ud fra hvordan du vil bruge jorden, og viser, om kravene ser ud til at være opfyldt. Det, der søges i dag, er markeret og valgt på forhånd.</p>
+  <p class="small muted" style="max-width:78ch;margin:0">Beløbet på hvert kort er et skøn for de valgte marker tilsammen; satsen pr. hektar står i teksten. Du kan ikke få det hele på samme areal – fx udelukker naturpleje økologisk arealstøtte. Kortet kan ikke se alle krav – læs den officielle vejledning, før du søger.</p>
+  <div id="opts"><p class="status">Indlæser …</p></div>
+  <div class="planbox">
+    <div class="sh"><h2>Dit forslag</h2></div>
+    <p style="max-width:78ch;margin:0">Fortæl, hvordan jorden skal bruges. Arealet hentes fra de marker, du har valgt ovenfor – har du ikke en adresse endnu, så skriv bare antal hektar. Kun ordninger med flueben regnes med. Beløbene er i alt pr. år for hele arealet.</p>
+    <div class="plan">
+      <form class="inputs" id="pform" onsubmit="return false">
+        <p class="small muted" id="planFrom" hidden style="margin:0"></p>
+        <div class="row"><label for="pBase">Jord i alt</label><span><input id="pBase" type="number" min="0" step="0.1" value="5"><span class="u">ha</span></span></div>
+        <div class="row"><label for="pVeg">Grøntsager og kartofler</label><span><input id="pVeg" type="number" min="0" step="0.1" value="2"><span class="u">ha</span></span></div>
+        <div class="row"><label for="pFruit">Frugt, bær og nødder</label><span><input id="pFruit" type="number" min="0" step="0.1" value="1"><span class="u">ha</span></span></div>
+        <div class="row"><label for="pFlower">Blomster</label><span><input id="pFlower" type="number" min="0" step="0.1" value="0"><span class="u">ha</span></span></div>
+        <div class="row"><label for="pGrain">Korn og bælgsæd</label><span><input id="pGrain" type="number" min="0" step="0.1" value="0"><span class="u">ha</span></span></div>
+        <div class="row"><label for="pOther">Andet, fx urter eller frø</label><span><input id="pOther" type="number" min="0" step="0.1" value="0"><span class="u">ha</span></span></div>
+        <div class="row"><label for="pBrak">Brak eller blomsterbrak<span class="hint">ingen afgrøde</span></label><span><input id="pBrak" type="number" min="0" step="0.1" value="0"><span class="u">ha</span></span></div>
+        <div class="row"><label for="pGraze">Græs, som dyr afgræsser<span class="hint">egne dyr eller en dyreholders</span></label><span><input id="pGraze" type="number" min="0" step="0.1" value="2"><span class="u">ha</span></span></div>
+        <div class="row"><label for="pMow">Græs, der slås med maskine</label><span><input id="pMow" type="number" min="0" step="0.1" value="0"><span class="u">ha</span></span></div>
+        <div class="row rest" id="pRestRow"><span id="pRestLbl">Ikke fordelt</span><span class="v" id="pRest">0,0 ha</span></div>
+      </form>
+      <div>
+        <div class="cols" id="planOut"></div>
+        <div id="planNotes"></div>
+      </div>
     </div>
   </div>
 </section>
 
-<section id="optsPanel">
-  <div class="sh"><span class="no">4</span><h2>Hvad jorden kunne søge</h2></div>
-  <p style="max-width:78ch;margin:0">Alle de offentlige ordninger, jorden kunne komme i betragtning til, <b>hvis de søges</b> – samlet efter, hvad du vil bruge jorden til. Det, jorden får i dag, står under <a href="#todayPanel">2</a>; en grøn mærkat viser, hvad der allerede er tilmeldt.</p>
-  <p class="small muted" style="max-width:78ch;margin:0">Beløbet øverst til højre er et skøn for <b>alle de valgte marker tilsammen</b>; satsen pr. hektar står i teksten. Du kan ikke få det hele på samme areal – fx udelukker naturpleje økologisk arealstøtte. Under hver ordning står, hvor stor en indsats den kræver. Kortet kan ikke se alle krav – læs den officielle vejledning, før du søger.</p>
-  <div id="opts"><p class="status">Vises når der er valgt jord.</p></div>
-</section>
-
 <section id="fieldsPanel">
-  <div class="sh"><span class="no">5</span><h2>Markerne én for én</h2></div>
+  <div class="sh"><span class="no">4</span><h2>Markerne én for én</h2></div>
   <p style="max-width:78ch;margin:0">Her kan du se, hvor tallene ovenfor kommer fra. Hver række er en mark: hvad den er anmeldt med i 2026, hvad den er tilmeldt og får i dag, hvilke særlige områder den ligger i – og hvad den også kunne søge. Fjern fluebenet i “Med” for at tage en mark ud af beregningen, eller klik på rækken for at se detaljer.</p>
   <details class="legendbox"><summary>Hvad betyder mærkerne?</summary><dl id="tagLegend"></dl></details>
   <div class="tw"><table>
@@ -298,7 +302,7 @@ footer .shop a{color:#fff;font-weight:600}
 </section>
 
 <section id="forbehold">
-  <div class="sh"><span class="no">6</span><h2>Forbehold</h2></div>
+  <div class="sh"><span class="no">5</span><h2>Forbehold</h2></div>
   <div class="disclaimer">
     <p><b>Jordtjek giver et skøn – ikke en garanti.</b> Tallene bygger på offentlige kort og Landbrugsstyrelsens satser for 2026. Din egen støtte afhænger af, hvad du søger, hvordan du dyrker, og myndighedernes afgørelse – og der kan være individuelle forskelle, som et kort ikke kan se.</p>
     <p style="margin:0">Brug det som udgangspunkt for en snak med en konsulent, banken eller sælgeren. Vi anbefaler, at du får rådgivning, før du køber jord eller søger tilskud.</p>
@@ -451,12 +455,22 @@ const renderer = L.svg({padding:.5});
 function labelZoom(){
   $("map").classList.toggle("nolabels", map.getZoom() < 14);
   if(typeof fieldLayer === "undefined") return;
+  // Show as many field numbers as fit without overlapping: selected field first, then the largest.
+  const items = [];
   fieldLayer.eachLayer(l=>{
     const t = l.getTooltip && l.getTooltip(), el = t && t.getElement(); if(!el) return;
+    el.style.visibility = "";
     const b = l.getBounds(), a = map.latLngToContainerPoint(b.getNorthWest()), z = map.latLngToContainerPoint(b.getSouthEast());
-    const fits = (z.x-a.x) >= el.offsetWidth + 6 && (z.y-a.y) >= el.offsetHeight + 4;
-    el.style.visibility = fits || l.feature.properties._sel ? "" : "hidden";
+    items.push({el, sel:!!l.feature.properties._sel, size:(z.x-a.x)*(z.y-a.y)});
   });
+  items.sort((x,y)=>(y.sel-x.sel) || (y.size-x.size));
+  const shown = [];
+  for(const it of items){
+    const r = it.el.getBoundingClientRect();
+    const hit = shown.some(q=>!(r.right+2<q.left || r.left>q.right+2 || r.bottom+1<q.top || r.top>q.bottom+1));
+    if(hit && !it.sel){ it.el.style.visibility = "hidden"; continue; }
+    shown.push(r);
+  }
 }
 map.on("zoomend", labelZoom);
 const fieldLayer = L.geoJSON(null,{renderer,
@@ -577,7 +591,7 @@ async function companiesAt(husnummerId, now){
 }
 function resetAll(){
   if(propLayer){ map.removeLayer(propLayer); propLayer = null; }
-  $("addrInfo").innerHTML = ""; fields = []; selected = null; skipped.clear(); tenureOverride.clear(); planTouched = false; redrawMap(); render();
+  $("addrInfo").innerHTML = ""; fields = []; selected = null; skipped.clear(); tenureOverride.clear(); planTouched = false; selTouched = false; redrawMap(); render();
 }
 // Address lookup in DAR. The search is a case-sensitive "starts with" on the full address
 // ("Vejnavn 12, 8000 Aarhus C") and returns at most 100 rows including old versions, so we
@@ -932,103 +946,131 @@ function eligibleHa(){
   return fields.filter(r=>!skipped.has(r.key)).filter(r=>!["natur","skov"].includes(category(r.props.Afgroede)))
     .reduce((t,r)=>t+(r.props.GB||r.props._free ? (r.props.GBanmeldt||r.ha) : 0),0);
 }
-const PLAN_IDS = ["pVeg","pFruit","pFlower","pGrain","pOther","pGraze","pMow"];
-// Which calculator row a field's 2026 crop belongs to.
+const PLAN_IDS = ["pVeg","pFruit","pFlower","pGrain","pOther","pBrak","pGraze","pMow"];
+// The user's choices: which schemes are in the proposal, and the scheme settings.
+const PLAN = {sel:{gb:true, oko:true, vpp:true}, org:"conv", lowN:false, hours:"full"};
+let selTouched = false;
+const MAPV = {has:false, mkg:0, nat:0, lav:0, peSum:0, peOk:0, forest:0, farm:0};   // filled in by renderOptions
+// Which calculator row a field's 2026 crop belongs to. Grass is only placed when a nature-care commitment
+// says how it is kept (grazing or cutting); otherwise we can't know, and it stays "not given a use".
 function planUse(r){
-  const a = (r.props.Afgroede||"").toLowerCase(), c = category(r.props.Afgroede);
+  const a = (r.props.Afgroede||"").toLowerCase(), c = category(r.props.Afgroede), fl = r.flags||{};
   if(/frugt|bær|æble|pære|kirsebær|blomme|hassel|nødd|valnød|jordbær|vin\b/.test(a)) return "pFruit";
   if(VPP_CODES[r.props.Afgkode] || /grønsag|kartof|kål|gulerod|løg|salat|porre|bønne|ært/.test(a)) return "pVeg";
-  if(/blomst/.test(a) && !/brak/.test(a)) return "pFlower";
+  if(c==="brak") return "pBrak";
+  if(/blomst/.test(a)) return "pFlower";
   if(c==="korn") return "pGrain";
-  if(c==="perm" || c==="natur") return "pGraze";
-  if(c==="graes") return "pMow";
+  if(c==="perm" || c==="natur" || c==="graes"){
+    const pl = Math.max(fl.cPleje||0, fl.cPlejeOld||0)>=IN ? ((fl.cPleje||0)>=(fl.cPlejeOld||0) ? r.top.cPleje : r.top.cPlejeOld) : null;
+    if(pl && pl.Foranstalt) return /slæt/i.test(pl.Foranstalt) ? "pMow" : "pGraze";
+    return null;
+  }
   return "pOther";
 }
 function syncPlan(){
-  if(planTouched || !fields.length) return;
-  // Start from what the chosen fields grow in 2026; the user changes it to their own plan.
-  const use = Object.fromEntries(PLAN_IDS.map(id=>[id,0]));
+  if(!fields.length) return;
   const sel = fields.filter(r=>!skipped.has(r.key) && !["natur","skov"].includes(category(r.props.Afgroede)) && (r.props.GB||r.props._free));
-  for(const r of sel) use[planUse(r)] += (r.props.GBanmeldt||r.ha);
-  const round = v => Math.round(v*10)/10;
-  $("pBase").value = round(eligibleHa());
-  for(const id of PLAN_IDS) $(id).value = round(use[id]);
-  const okoHa = sel.filter(r=>r.flags && (r.flags.cOko||0)>=IN).reduce((t,r)=>t+r.ha,0), selHa = sel.reduce((t,r)=>t+r.ha,0);
-  if(selHa && okoHa >= selHa/2) $("pOrg").value = "org";
-  $("planFrom").hidden = false;
+  if(!planTouched){
+    // Start from what the chosen fields grow in 2026; the user changes it to their own plan.
+    const use = Object.fromEntries(PLAN_IDS.map(id=>[id,0])); let unknownGrass = 0;
+    for(const r of sel){ const u = planUse(r), h = r.props.GBanmeldt||r.ha; if(u) use[u] += h; else unknownGrass += h; }
+    const round = v => Math.round(v*10)/10;
+    $("pBase").value = round(eligibleHa());
+    for(const id of PLAN_IDS) $(id).value = round(use[id]);
+    $("planFrom").hidden = false;
+    $("planFrom").textContent = "Udfyldt ud fra det, markerne dyrkes med i 2026." + (unknownGrass>0.05 ?
+      ` ${ha1(unknownGrass)} ha er græs, hvor vi ikke kan se, om det afgræsses eller slås – det står under “Ikke fordelt”, til du fordeler det.` : "") + " Ret tallene til din egen plan.";
+  }
+  if(!selTouched){
+    // Preselect what is applied for today.
+    const F = fields.filter(r=>!skipped.has(r.key) && r.flags), on = f => F.some(f);
+    const okoNow = on(r=>(r.flags.cOko||0)>=IN);
+    PLAN.sel = {gb:true, oko:okoNow, vpp:sel.some(r=>planUse(r)==="pVeg"), mkg:on(r=>today(r).s.mkg),
+      pleje:on(r=>today(r).s.pleje), ekst:on(r=>today(r).s.brak)};
+    if(okoNow) PLAN.org = "org";
+  }
 }
 function renderPlan(){
   syncPlan();
-  const R = RATES, num = id => Math.max(0, parseFloat(String($(id).value).replace(",","."))||0);
+  const R = RATES, S = PLAN.sel, num = id => Math.max(0, parseFloat(String($(id).value).replace(",","."))||0);
   const base = num("pBase");
-  // Each land use takes what is left after the ones above it; what is not given a use is not counted.
+  // Each land use takes what is left after the ones above it.
   let left = base; const a = {};
   for(const id of PLAN_IDS){ a[id] = Math.min(num(id), left); left -= a[id]; }
-  const veg = a.pVeg, fruit = a.pFruit, flower = a.pFlower, grain = a.pGrain, other = a.pOther, graze = a.pGraze, mow = a.pMow;
-  const used = base - left, grass = mow + graze, crops = veg + flower + grain + other;
+  const veg = a.pVeg, fruit = a.pFruit, flower = a.pFlower, grain = a.pGrain, other = a.pOther, brak = a.pBrak, graze = a.pGraze, mow = a.pMow;
+  const rest = Math.max(0,left), grass = mow + graze, arable = veg + flower + grain + other + brak;
   const over = PLAN_IDS.reduce((t,id)=>t+num(id),0) > base + 0.05;
-  $("pRest").textContent = ha0(Math.max(0,left)) + " ha";
-  $("pRestLbl").textContent = over ? "Fordelt mere end jorden i alt" : left > 0.05 ? "Ikke fordelt – regnes ikke med" : "Alt er fordelt";
-  $("pRestRow").classList.toggle("warn", over || left > 0.05);
-  const org = $("pOrg").value, isOrg = org!=="no", conv = org==="conv";
-  $("pLowNRow").style.display = isOrg ? "" : "none";
-  const lowN = isOrg && $("pLowN").checked;
-  const young = $("pYoung").checked, full = $("pHours").value==="full";
-  $("pHoursRow").style.display = young ? "" : "none";
-  const gbOk = used >= 2;
-  // What the map says about the chosen fields: grass in the climate-grass layer, and designated nature.
-  const sel = fields.filter(r=>!skipped.has(r.key) && r.flags);
-  const cat = r => category(r.props.Afgroede);
-  const mapMkg = sel.filter(r=>(r.flags.cMkg||0)>=IN && ["graes","perm"].includes(cat(r))).reduce((t,r)=>t+r.ha,0);
-  const mapNat = sel.filter(r=>Math.max(r.flags.p3||0, r.flags.n2000||0)>=IN || cat(r)==="natur").reduce((t,r)=>t+r.ha,0);
-  // Designated nature goes to the grass: grazed first (higher rate), then mown.
-  const natGraze = gbOk ? Math.min(graze, mapNat) : 0, natMow = gbOk ? Math.min(mow, Math.max(0, mapNat-natGraze)) : 0;
+  $("pRest").textContent = ha0(rest) + " ha";
+  $("pRestLbl").textContent = over ? "Fordelt mere end jorden i alt" : rest > 0.05 ? "Ikke fordelt – tæller kun med i grundbetaling, økologi og klimagræs" : "Alt er fordelt";
+  $("pRestRow").classList.toggle("warn", over || rest > 0.05);
+  const nf = v => v.toLocaleString("da-DK"), has = MAPV.has;
+  const gbOk = base >= 2;
+  // Designated nature on the chosen fields goes to the grass: grazed first (higher rate), then mown.
+  const natGraze = S.pleje && gbOk ? Math.min(graze, MAPV.nat) : 0, natMow = S.pleje && gbOk ? Math.min(mow, Math.max(0, MAPV.nat-natGraze)) : 0;
   const plejeHa = natGraze + natMow;
-  // Nature care cannot be combined with organic basis support or climate grass on the same area.
-  const okoHa = isOrg && gbOk ? Math.max(0, used - plejeHa) : 0;
-  const mkgHa = gbOk ? Math.min(mapMkg, Math.max(0, grass - plejeHa)) : 0;
-  // Varied crops: vegetables (and pulses, counted under grain here) on at least 5 % of the arable land.
-  const vppOk = gbOk && veg >= 0.3 && veg >= 0.05*crops;
-  const nf = v => v.toLocaleString("da-DK");
-  const rows = [
-    {n:"Grundbetaling", why:gbOk?`${ha0(used)} ha × ${nf(R.grund.v)} kr/ha – al jord i brug, når den dyrkes, slås eller afgræsses`:"Kræver mindst 2 ha i brug på bedriften", a:gbOk?used*R.grund.v:0},
-    {n:"Økologisk arealstøtte, basis", why:isOrg?`${ha0(okoHa)} ha × ${nf(R.okoB.v)} kr/ha${plejeHa?" – ikke på arealer med naturpleje":""}`:"Kun ved økologisk drift", a:okoHa*R.okoB.v},
-    {n:"Omlægningstillæg", why:conv?`${ha0(okoHa)} ha × ${nf(R.okoO.v)} kr/ha de første 2 år, mens jorden lægges om`:"Kun mens jorden lægges om til økologi", a:conv?okoHa*R.okoO.v:0, only12:true},
-    {n:"Tillæg for lav gødskning", why:!isOrg?"Kun ved økologisk drift":lowN?`${ha0(okoHa)} ha × ${nf(R.okoN.v)} kr/ha – højst 65 kg udnyttet kvælstof pr. ha i snit`:"Kræver højst 65 kg udnyttet kvælstof pr. ha i snit – sæt flueben, hvis det passer", a:lowN&&gbOk?okoHa*R.okoN.v:0},
-    {n:"Frugt-, bær- og nøddetillæg", why:isOrg?`${ha0(fruit)} ha × ${nf(R.okoF.v)} kr/ha – økologisk frugt, bær og nødder`:"Kun ved økologisk drift", a:isOrg&&gbOk?fruit*R.okoF.v:0},
-    {n:"Varieret planteproduktion", why:vppOk?`${ha0(veg)} ha grøntsager × ${nf(R.vpp.v)} kr/ha – kræver mindst 2 afgrødefamilier`:"Kræver mindst 0,3 ha grøntsager og 5 % af det dyrkede areal", a:vppOk?veg*R.vpp.v:0},
-    {n:"Miljø- og klimavenligt græs", why:mkgHa?`${ha0(mkgHa)} ha × ${nf(R.mkg.v)} kr/ha – græs der ikke pløjes`:fields.length?"Ingen af græsmarkerne ligger i ordningens kortlag":"Kun græs i ordningens kortlag – find jorden ovenfor for at se det", a:mkgHa*R.mkg.v},
-    {n:"Naturpleje med afgræsning", why:natGraze?`${ha0(natGraze)} ha natur × ${nf(R.pleje.v)} kr/ha – 5-årigt tilsagn`:mapNat?`${ha0(mapNat)} ha udpeget natur – kræver at arealet afgræsses`:fields.length?"Ingen udpegede naturarealer på de valgte marker":"Kun på udpeget natur – find jorden ovenfor for at se det", a:natGraze*R.pleje.v},
-    {n:"Naturpleje med slæt", why:natMow?`${ha0(natMow)} ha natur × ${nf(R.plejeS.v)} kr/ha – 5-årigt tilsagn, materialet skal fjernes`:"Kun på udpeget natur, der slås", a:natMow*R.plejeS.v},
-  ];
+  const ekstHa = S.ekst && gbOk ? brak : 0;
+  // Organic support: not on land with nature care or temporary extensification.
+  const isOrg = !!S.oko, conv = isOrg && PLAN.org==="conv";
+  const okoHa = isOrg && gbOk ? Math.max(0, base - plejeHa - ekstHa) : 0;
+  // Climate grass: grass in the scheme's map layer; land not given a use is usually grass too.
+  const mkgHa = S.mkg && gbOk ? Math.min(MAPV.mkg, Math.max(0, grass + rest - plejeHa)) : 0;
+  const vppOk = gbOk && veg >= 0.3 && veg >= 0.05*arable;
+  const ok = (c, yes, no) => c ? "✓ " + yes : "✗ " + no;
+  const rows = [];
+  if(S.gb) rows.push({n:"Grundbetaling", a:gbOk?base*R.grund.v:0,
+    why: ok(gbOk, `${ha0(base)} ha × ${nf(R.grund.v)} kr/ha – jorden skal dyrkes, slås eller afgræsses hvert år`, "Kræver mindst 2 ha")});
+  if(isOrg){
+    rows.push({n:"Økologisk arealstøtte, basis", a:okoHa*R.okoB.v,
+      why: ok(gbOk, `${ha0(okoHa)} ha × ${nf(R.okoB.v)} kr/ha${plejeHa||ekstHa?" – ikke på arealer med naturpleje eller ekstensivering":""} · kræver økologisk autorisation`, "Kræver mindst 2 ha")});
+    if(conv) rows.push({n:"Omlægningstillæg", a:okoHa*R.okoO.v, only12:true, why:`${ha0(okoHa)} ha × ${nf(R.okoO.v)} kr/ha de første 2 år, mens jorden lægges om`});
+    if(PLAN.lowN) rows.push({n:"Tillæg for lav gødskning", a:okoHa*R.okoN.v, why:`${ha0(okoHa)} ha × ${nf(R.okoN.v)} kr/ha – højst 65 kg udnyttet kvælstof pr. ha i snit`});
+    if(fruit) rows.push({n:"Frugt-, bær- og nøddetillæg", a:gbOk?fruit*R.okoF.v:0, why:`${ha0(fruit)} ha × ${nf(R.okoF.v)} kr/ha – økologisk frugt, bær og nødder`});
+  }
+  if(S.vpp) rows.push({n:"Varieret planteproduktion", a:vppOk?veg*R.vpp.v:0,
+    why: ok(vppOk, `${ha0(veg)} ha grøntsager × ${nf(R.vpp.v)} kr/ha – husk mindst 2 afgrødefamilier`, `Kræver mindst 0,3 ha grøntsager og 5 % af det dyrkede areal (har ${ha0(veg)} ha)`)});
+  if(S.mkg) rows.push({n:"Miljø- og klimavenligt græs", a:mkgHa*R.mkg.v,
+    why: mkgHa ? ok(true, `${ha0(mkgHa)} ha × ${nf(R.mkg.v)} kr/ha – græs i ordningens kortlag, der ikke pløjes`) :
+      ok(false, "", has ? "Ingen græs med grundbetaling i ordningens kortlag" : "Kun græs i ordningens kortlag – find jorden ovenfor for at se det")});
+  if(S.pleje){
+    rows.push({n:"Naturpleje med afgræsning", a:natGraze*R.pleje.v,
+      why: natGraze ? ok(true, `${ha0(natGraze)} ha natur × ${nf(R.pleje.v)} kr/ha – 5-årigt tilsagn`) :
+        ok(false, "", !has ? "Kun på udpeget natur – find jorden ovenfor" : !MAPV.nat ? "Ingen udpeget natur på de valgte marker" : `${ha0(MAPV.nat)} ha udpeget natur – skriv, hvor meget græs der afgræsses`)});
+    if(natMow || (MAPV.nat > natGraze && mow)) rows.push({n:"Naturpleje med slæt", a:natMow*R.plejeS.v, why:ok(true, `${ha0(natMow)} ha natur × ${nf(R.plejeS.v)} kr/ha – materialet skal fjernes`)});
+  }
+  if(S.ekst){
+    const lavHa = Math.min(ekstHa, MAPV.lav);
+    rows.push({n:"Midlertidig ekstensivering", a:ekstHa*R.ekst.v + lavHa*R.ekstT.v,
+      why: ekstHa ? ok(true, `${ha0(ekstHa)} ha brak × ${nf(R.ekst.v)} kr/ha${lavHa?` + lavbundstillæg på ${ha0(lavHa)} ha`:""} – ingen afgrøde, gødning eller sprøjtning`) :
+        ok(false, "", "Skriv, hvor meget jord der lægges brak")});
+  }
   for(const r of rows) r.b = r.only12 ? 0 : r.a;
   const A = rows.reduce((t,r)=>t+r.a,0), B = rows.reduce((t,r)=>t+r.b,0);
-  $("planOut").innerHTML = `<div class="hd">I alt pr. år</div><div class="hd n">År 1–2</div><div class="hd n">Fra år 3</div>` +
+  $("planOut").innerHTML = !rows.length ? `<p class="status" style="grid-column:1/-1">Sæt flueben ved en eller flere ordninger ovenfor.</p>` :
+    `<div class="hd">I alt pr. år</div><div class="hd n">År 1–2</div><div class="hd n">Fra år 3</div>` +
     rows.map(r=>`<div>${r.n}</div><div class="n">${r.a?kr(r.a):"–"}</div><div class="n">${r.b?kr(r.b):"–"}</div><div class="why">${esc(r.why)}</div>`).join("") +
     `<div class="tot">I alt</div><div class="n tot">${kr(A)}</div><div class="n tot">${kr(B)}</div>` +
-    `<div class="why" style="border:0;padding-top:8px">Svarer til ca. ${kr(A/12)} om måneden de første år${used?` · i snit ${kr(B/used)} pr. ha fra år 3`:""}.</div>`;
+    `<div class="why" style="border:0;padding-top:8px">Svarer til ca. ${kr(A/12)} om måneden de første år${base?` · i snit ${kr(B/base)} pr. ha fra år 3`:""}.</div>`;
+  // One-off amounts: shown on their own, not added to the yearly sums.
+  const once = [];
+  if(S.etab) once.push([PLAN.hours==="full" ? R.etabF.v : R.etabD.v, "Etableringsstøtte", PLAN.hours==="full" ? "fuld tid · kræver under 41 år og relevant uddannelse eller erfaring · åbner igen i 2027" : "deltid · kræver under 41 år og relevant uddannelse eller erfaring · åbner igen i 2027"]);
+  if(S.pe) once.push([MAPV.peSum, "Permanent ekstensivering", MAPV.peSum ? `${ha1(MAPV.peOk)} ha, der opfylder kravene ifølge kortene · tinglyses for altid · jorden kan ikke dyrkes bagefter` : "✗ Ingen af de valgte marker opfylder kravene ifølge kortene"]);
+  if(S.skov) once.push([MAPV.forest*R.skov.v, "Privat skovrejsning", MAPV.forest ? `${ha1(MAPV.forest)} ha uden for områder, hvor skov er uønsket · bliver fredskov for altid` : "✗ Ingen marker, hvor skov kan plantes med tilskud"]);
+  if(S.ryd) once.push([0, "Rydning og forberedelse til afgræsning", "Op til 100 % af udgiften til hegn, vand og rydning – søges som projekt, før du går i gang"]);
   let notes = "";
+  if(once.length) notes += `<div class="once"><div class="small muted" style="font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;font-size:.7rem">Engangsbeløb i alt · ikke med i tallene pr. år</div>` +
+    once.map(([v,n,w])=>`<div class="line"><span class="k"><b>${esc(n)}</b><span class="why">${esc(w)}</span></span><span class="v">${v?kr(v):"–"}</span></div>`).join("") + `</div>`;
   if(over) notes += `<p class="callout">Du har fordelt mere end ${ha0(base)} ha. Det, der ikke er plads til, er ikke regnet med – ret “Jord i alt” eller tallene.</p>`;
   if(!gbOk) notes += `<p class="callout">Under 2 ha giver ikke arealstøtte. Etableringsstøtte og LAG-midler kan stadig være relevante.</p>`;
-  if(flower) notes += `<p class="callout"><b>Blomster</b> giver grundbetaling og økologisk støtte som andre afgrøder, men tæller ikke med i varieret planteproduktion. Blomsterbrak er noget andet: den høstes ikke og giver midlertidig ekstensivering i stedet (se 4).</p>`;
-  if(grass > 0) notes += `<p class="callout"><b>Græs:</b> Slæt og afgræsning holder jorden i drift, så den kan få grundbetaling. Har du ikke selv dyr, kan du lave en aftale med en dyreholder i området om afgræsning. Hegn og vandforsyning til afgræsning af naturarealer kan få op til 100 % i tilskud gennem <a href="https://lbst.dk/tilskud/tilskudsguide/2023-og-senere/rydning-og-forberedelse-til-afgraesning-2026" target="_blank" rel="noopener">Rydning og forberedelse til afgræsning</a>.</p>`;
-  if(young){
-    const amt = full ? R.etabF.v : R.etabD.v;
-    notes += `<div class="once"><div class="small muted" style="font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;font-size:.7rem">Engangsbeløb i alt · ikke med i tallene ovenfor</div>
-      <div class="amt">${kr(amt)}</div>
-      <p style="margin:4px 0 6px"><b>Etableringsstøtte til unge landbrugere og gartnere</b> – ${full?"heltidsvirksomhed (mindst 1.665 arbejdstimer om året)":"deltidsvirksomhed (830–1.665 arbejdstimer om året)"}.</p>
-      <ul class="small" style="margin:0 0 6px 18px;padding:0"><li>Under 41 år, når du søger, og relevant uddannelse eller erhvervserfaring</li><li>Virksomheden skal have aktivt CVR-nummer og ligge i et landdistrikt</li><li>Både landbrug og gartnerier kan søge. Grøntsager og dyr kræver mange timer, så et lille areal kan godt nå timekravet</li><li>Ordningen åbner igen i 2027 (2026-runden lukkede 19. april)</li></ul>
-      <a href="${ETAB}" target="_blank" rel="noopener">Læs vejledningen hos Landbrugsstyrelsen</a></div>`;
-  }
-  notes += `<p class="callout">Tallene er støtte – ikke salg. Indtægten fra det, du producerer, kommer oveni og afhænger af afsætning, jord og arbejde. Frugt og bær kræver nogle år, før der er fuld høst.</p>`;
+  if(flower) notes += `<p class="callout"><b>Blomster</b> giver grundbetaling og økologisk støtte som andre afgrøder, men tæller ikke med i varieret planteproduktion. Blomsterbrak er brak: den høstes ikke.</p>`;
+  if(graze > 0) notes += `<p class="callout"><b>Afgræsning:</b> Har du ikke selv dyr, kan du lave en aftale med en dyreholder i området. Hegn og vand til afgræsning af natur kan få op til 100 % i tilskud (Rydning og forberedelse til afgræsning).</p>`;
+  notes += `<p class="callout">Tallene er støtte – ikke salg. Indtægten fra det, du producerer, kommer oveni og afhænger af afsætning, jord og arbejde.</p>`;
   $("planNotes").innerHTML = notes;
 }
 
 // ---------- options catalogue: every public scheme, ranked by effort ----------
 function renderOptions(){
   const box = $("opts"); if(!box) return;
-  if(!fields.length){ box.innerHTML = '<p class="status">Vises når der er valgt jord.</p>'; return; }
-  const R = RATES, F = fields.filter(r=>!skipped.has(r.key));
+  const R = RATES, F = fields.filter(r=>!skipped.has(r.key) && r.flags);
   const sum = f => F.filter(f).reduce((t,r)=>t+r.ha,0);
   const fl = r => r.flags||{};
   const cat = r => category(r.props.Afgroede);
@@ -1056,64 +1098,68 @@ function renderOptions(){
   const nf = v => v.toLocaleString("da-DK");
   const tHa = (ha, v) => `${ha1(ha)} ha × ${nf(v)} kr/ha`;
   const opts = [
-   {grp:"Dyrk jorden – søges hvert år", eff:"Lille", nowK:"gb", n:"Grundbetaling", what:"Den grundlæggende EU-støtte til landbrugsjord.",
+   {id:"gb", grp:"Dyrk jorden – søges hvert år", eff:"Lille", nowK:"gb", n:"Grundbetaling", what:"Den grundlæggende EU-støtte til landbrugsjord.",
     amt:`${kr(farm*R.grund.v)} i alt pr. år`, sub:tHa(farm, R.grund.v), commit:"Etårig – søges hvert år",
     work:"Lidt: jorden skal holdes i drift. Mindst én landbrugsaktivitet om året senest 25. oktober – dyrkning, slæt eller afgræsning – så den ikke gror til med buske og træer. Søg hvert forår i Fællesskemaet.",
     fit: tot>=2 ? ["ok","Over 2 ha – minimumsarealet er opfyldt"] : ["no",`Kun ${ha1(tot)} ha – kræver mindst 2 ha`],
     req:["Mindst 2 ha støtteberettiget areal på bedriften","Du skal være 'aktiv landbruger'","Landbrugsaktivitet (dyrkning, slåning, slæt eller afgræsning) senest 25. oktober","Ansøg i Fællesskemaet i foråret (2026: 2. feb – 22. apr)"], src:G},
-   {grp:"Dyrk jorden – søges hvert år", eff:"Middel", nowK:"oko", n:"Økologisk arealstøtte – med tillæg", what:"Driv jorden økologisk – med tillæg for frugt, bær og nødder, for lav gødskning og mens jorden lægges om.",
+   {id:"oko", grp:"Dyrk jorden – søges hvert år", eff:"Middel", nowK:"oko", n:"Økologisk arealstøtte – med tillæg", what:"Driv jorden økologisk – med tillæg for frugt, bær og nødder, for lav gødskning og mens jorden lægges om.",
     amt:`${kr(farm*R.okoB.v)} i alt pr. år + tillæg`, sub:`basis ${tHa(farm, R.okoB.v)} · tillæg pr. ha: frugt, bær og nødder ${nf(R.okoF.v)} kr · lav gødskning ${nf(R.okoN.v)} kr · omlægning ${nf(R.okoO.v)} kr de første år`, commit:"Etårig – omlægningstillæg binder 3–5 år",
     work:"Middel: økologisk autorisation, et årligt kontrolbesøg og bogføring af gødning, foder og indkøb. Kun godkendte midler, så mere håndarbejde mod ukrudt og skadedyr.",
     fit: oko>0 ? ["ok",`${ha1(oko)} ha er allerede økologiske`] : ["maybe","Kræver økologisk autorisation fra Landbrugsstyrelsen"],
     req:["Bedriften skal være autoriseret økologisk (eller have søgt)","Kun gødning og midler godkendt til økologi","Frugt-, bær- og nøddetillægget gælder arealer, hvor hovedformålet er frugt, bær eller nødder","Tillæg for lav gødskning: højst 65 kg udnyttet kvælstof pr. ha i snit, og tilmelding til gødningsregnskab","Ikke på arealer med naturpleje, midlertidig ekstensivering eller vådområdetilsagn","Omlægningstillæg: arealet drives økologisk i 3 år efter (5 år ved 2 års tillæg)"], src:G},
-   {grp:"Dyrk jorden – søges hvert år", eff:"Lille", nowK:"", n:"Varieret planteproduktion", what:"Dyrk grøntsager, kartofler, bælgsæd eller jordbær i et sædskifte med flere afgrødefamilier.",
+   {id:"vpp", grp:"Dyrk jorden – søges hvert år", eff:"Lille", nowK:"", n:"Varieret planteproduktion", what:"Dyrk grøntsager, kartofler, bælgsæd eller jordbær i et sædskifte med flere afgrødefamilier.",
     amt: v.allOk ? `${kr(v.pay)} i alt pr. år` : `0 kr i dag`, sub:`${nf(R.vpp.v)} kr/ha – kun på arealet med grøntsager og andre berettigede afgrøder`, commit:"Etårig",
     work:"Lidt ud over selve dyrkningen: flere afgrødefamilier hvert år, og hver afgrøde indtegnet rigtigt i Fællesskemaet.",
     fit: v.allOk ? ["ok","Opfylder kravene i dag"] : rotHa>0 ? ["maybe",`Opnås ved at dyrke mindst ${ha1(Math.max(0.3,0.05*rotHa))} ha grøntsager eller andre berettigede afgrøder`] : ["maybe","Kræver omdriftsjord"],
     req:["Flere afgrødekategorier afhængig af omdriftsareal (under 20 ha: mindst 2)","Berettigede afgrøder på mindst 5 % og 0,30 ha","Græs, majs, raps og korn tæller ikke som berettigede"], src:G},
-   {grp:"Når du starter op", eff:"Stor", nowK:"", n:"Etableringsstøtte til unge landbrugere og gartnere", what:"Engangsstøtte til dig under 41 år, der starter eller lige har startet et landbrug eller gartneri.",
+   {id:"etab", grp:"Når du starter op", eff:"Stor", nowK:"", n:"Etableringsstøtte til unge landbrugere og gartnere", what:"Engangsstøtte til dig under 41 år, der starter eller lige har startet et landbrug eller gartneri.",
     amt:`${kr(R.etabD.v)} – ${kr(R.etabF.v)} i alt, engang`, sub:"deltid (830–1.665 timer/år) eller fuld tid (mindst 1.665 timer/år) – ikke afhængig af antal hektar", commit:"Søges én gang · åbner igen i 2027",
     work:"Stor: en forretningsplan, som du skal følge, og et dokumenteret arbejdstimetal. Du skal drive virksomheden som driftsleder i en årrække.",
     fit:["maybe","Afhænger af din alder, uddannelse og arbejdstimer – ikke af jorden"],
     req:["Under 41 år, når du søger","Relevant uddannelse eller dokumenteret erhvervserfaring","Aktivt CVR-nummer og produktion i et landdistrikt","Du skal være driftsleder og eje mindst 25 % af virksomheden"], src:ETAB},
-   {grp:"Græs, dyr og natur", eff:"Middel", nowK:"", n:"Rydning og forberedelse til afgræsning", what:"Tilskud til hegn, låger, vandforsyning og rydning, så naturarealer kan afgræsses.",
+   {id:"ryd", grp:"Græs, dyr og natur", eff:"Middel", nowK:"", n:"Rydning og forberedelse til afgræsning", what:"Tilskud til hegn, låger, vandforsyning og rydning, så naturarealer kan afgræsses.",
     amt:"op til 100 % af udgiften", sub:"projekttilskud – søges før du går i gang", commit:"Engangsprojekt",
     work:"Middel: du laver projektet – indhenter tilbud, sætter hegn og vand op eller rydder, og dokumenterer udgifterne bagefter.",
     fit: natHa>0 ? ["ok",`${ha1(natHa)} ha er udpeget natur – kan være relevant`] : ["maybe","Kræver naturarealer, der skal afgræsses"],
     req:["Arealet skal kunne afgræsses bagefter – med egne dyr eller efter aftale med en dyreholder","Rydning må kun ske 15. juli – 31. marts","Søges som projekt hos Landbrugsstyrelsen, før arbejdet starter","Kombineres typisk med naturpleje (5-årigt tilsagn)"], src:"https://lbst.dk/tilskud/tilskudsguide/2023-og-senere/rydning-og-forberedelse-til-afgraesning-2026"},
-   {grp:"Dyrk jorden – søges hvert år", eff:"Lille", nowK:"mkg", n:"Miljø- og klimavenligt græs", what:"Lad eksisterende græsmarker ligge uden at pløje eller harve.",
+   {id:"mkg", grp:"Dyrk jorden – søges hvert år", eff:"Lille", nowK:"mkg", n:"Miljø- og klimavenligt græs", what:"Lad eksisterende græsmarker ligge uden at pløje eller harve.",
     amt:`${kr(Math.min(grass,mkgMap)*R.mkg.v)} i alt pr. år`, sub:`${tHa(Math.min(grass,mkgMap), R.mkg.v)} – kun græs i ordningens kortlag`, commit:"Etårig",
     work:"Næsten intet ekstra: græsset må ikke pløjes, harves eller sprøjtes. Slå eller afgræs som normalt.",
     fit: mkgMap>0 ? ["ok",`${ha1(mkgMap)} ha græs ligger i kortlaget for ordningen`] : ["no","Ingen græsmarker med grundbetaling ligger i ordningens kortlag"],
     req:["Marken skal ligge i kortlaget for ordningen","Grundbetaling og græs de seneste to år","Ingen jordbearbejdning","Kan kombineres med økologi – ikke med ekstensivering"], src:G},
-   {grp:"Tag jord ud af produktion", eff:"Lille", nowK:"ekst", n:"Midlertidig ekstensivering (brak / blomsterbrak)", what:"Læg jord brak et år ad gangen – ingen produktion, gødning eller sprøjtning.",
+   {id:"ekst", grp:"Tag jord ud af produktion", eff:"Lille", nowK:"ekst", n:"Midlertidig ekstensivering (brak / blomsterbrak)", what:"Læg jord brak et år ad gangen – ingen produktion, gødning eller sprøjtning.",
     amt:`${range(rotHa*R.ekst.v, rotHa*R.ekst.v + lav*R.ekstT.v)} i alt pr. år`, sub:`op til ${tHa(rotHa, R.ekst.v)}; lavbundstillæg ${nf(R.ekstT.v)} kr/ha på ${ha1(lav)} ha`, commit:"Etårig",
     work:"Lidt: ingen dyrkning. Arealet holdes med et slæt eller let afgræsning uden for perioden 1. maj – 31. juli, så det ikke gror til.",
     fit: rotHa>0 ? ["ok", lav>0 ? `Muligt – og ${ha1(lav)} ha giver lavbundstillæg` : "Muligt på omdriftsjord"] : ["no","Ingen omdriftsjord"],
     req:["Ingen gødning eller pesticider","Slåningsforbud 1. maj – 31. juli","Kan ikke kombineres med økologisk arealstøtte på samme areal","Giver ingen afgrøde"], src:G},
-   {grp:"Græs, dyr og natur", eff:"Stor", nowK:"pleje", n:"Pleje af græs- og naturarealer", what:"Afgræs eller slå naturarealer (§3 / Natura 2000).",
+   {id:"pleje", grp:"Græs, dyr og natur", eff:"Stor", nowK:"pleje", n:"Pleje af græs- og naturarealer", what:"Afgræs eller slå naturarealer (§3 / Natura 2000).",
     amt:`${range(natHa*R.plejeS.v, natHa*R.plejeU.v)} i alt pr. år`, sub:`${ha1(natHa)} ha natur × ${nf(R.plejeS.v)}–${nf(R.plejeU.v)} kr/ha (slæt eller afgræsning, med eller uden grundbetaling)`, commit:"5-årigt tilsagn",
     work:"Stor: dyr skal afgræsse arealet hvert år i 5 år (hegn, vand, tilsyn) – eller arealet slås, og det afslåede fjernes. Ingen gødning, sprøjtning eller tilskudsfodring.",
     fit: natHa>0 ? ["ok",`${ha1(natHa)} ha er udpeget natur`] : ["no","Ingen udpegede naturarealer"],
     req:["Arealet skal være udpeget (typisk §3 eller Natura 2000)","Fast afgræsnings- eller slætplan i 5 år","Ingen gødning eller sprøjtning","Kan ikke kombineres med klimagræs, ekstensivering eller økologisk arealstøtte"], src:PLEJE},
-   {grp:"Tag jord ud af produktion", eff:"Lille – men for altid", nowK:"pe", n:"Permanent ekstensivering", what:"Tag jorden ud af drift for altid mod et engangsbeløb.",
+   {id:"pe", grp:"Tag jord ud af produktion", eff:"Lille – men for altid", nowK:"pe", n:"Permanent ekstensivering", what:"Tag jorden ud af drift for altid mod et engangsbeløb.",
     amt: peSum ? `${kr(peSum)} i alt, engang` : "0 kr",
     sub: peSum ? `${ha1(peOk)} ha – i snit ${kr(peSum/peOk)} pr. ha. Satserne er 82.500 / 59.500 kr/ha for jord i omdrift og 35.500 / 27.000 kr/ha for permanent græs` : "82.500 / 59.500 kr/ha for jord i omdrift og 35.500 / 27.000 kr/ha for permanent græs",
     commit:"Tinglyst for altid",
     work:"Lidt arbejde, stor binding: arealet må slås eller afgræsses, men aldrig gødes, sprøjtes, pløjes eller tilplantes igen. Ingen tilskudsfodring på arealet.",
     fit: !owned ? ["no","Kun for ejere"] : peOk>0 ? ["ok",`${ha1(peOk)} ha kan søge${peOmdHa>=peOk-0.01?" – var i omdrift i 2022–2024":peOmdHa<0.01?" – var permanent græs i 2022–2024, så den lave sats gælder":` – heraf ${ha1(peOmdHa)} ha i omdrift i 2022–2024`}`] : peZone>0 ? ["no",`${ha1(peZone)} ha ligger i det målrettede område, men opfylder ikke de øvrige krav (se marken i tabellen)`] : ["no","Ingen marker i det målrettede område i 2026"],
     req:["Du skal eje jorden, og arealet skal være mindst 0,3 ha sammenhængende","Mindst halvdelen af marken skal ligge i det målrettede område (kulstofrig jord eller stort kvælstofbehov)","Arealet skal have været anmeldt i Fællesskemaet mindst ét år i 2022–2024","Den høje sats for omdrift kræver, at jorden var anmeldt som omdrift mindst ét af de år. Har den været permanent græs (græs i 5 år eller mere) hele perioden, gælder den lave sats for permanent græs","Ikke §3-natur og ikke arealer med frugt, bær eller lavskov","Sænker typisk handelsværdien – tal med en rådgiver"], src:PE},
-   {grp:"Tag jord ud af produktion", eff:"Stor de første år", nowK:"", n:"Privat skovrejsning", what:"Plant skov, som bliver fredskov.",
+   {id:"skov", grp:"Tag jord ud af produktion", eff:"Stor de første år", nowK:"", n:"Privat skovrejsning", what:"Plant skov, som bliver fredskov.",
     amt:`${kr(forestOk*R.skov.v)} i alt, engang`, sub:tHa(forestOk, R.skov.v)+" uden for områder, hvor skov er uønsket", commit:"Fredskov for altid",
     work:"Stor de første år: jordbehandling, plantning efter en godkendt plan, renholdelse og evt. hegn mod vildt. Derefter fredskov for altid.",
     fit: !owned ? ["no","Kun for ejere"] : forestOk>0 ? ["ok",`${ha1(forestOk)} ha ligger uden for områder, hvor skov er uønsket`] : ["no","Skov er uønsket her"],
     req:["Du skal eje jorden","Projektet må ikke starte, før du har søgt","Arealet pålægges fredskovspligt"], src:R.skov.src},
-   {grp:"Når du starter op", eff:"Varierer", nowK:"", n:"Andre muligheder at kende", what:"Ingen fast sats – søges som projekt.",
+   {id:"andre", grp:"Når du starter op", eff:"Varierer", nowK:"", n:"Andre muligheder at kende", what:"Ingen fast sats – søges som projekt.",
     amt:"Varierer", sub:"", commit:"Varierer",
     work:"Afhænger af projektet – typisk en ansøgning med budget og dokumentation bagefter.",
     fit: lav>0 ? ["ok","Der er lavbund på jorden – lavbundsprojekter kan være relevante"] : ["maybe","Afhænger af projektet"],
     req:["LAG-midler – gårdbutik, forarbejdning, andelsprojekter og turisme på landet","Rydning og forberedelse til afgræsning – tilskud til hegn og vand","Lavbunds- og vådområdeprojekter via kommunen"], src:L2}
   ];
+  // Shared with the proposal calculator below.
+  Object.assign(MAPV, {has:F.length>0, mkg:mkgMap, nat:natHa, lav, peSum, peOk, forest:forestOk, farm});
+  if(!F.length) for(const o of opts) if(!["etab","andre"].includes(o.id)){
+    o.amt = ""; o.fit = ["maybe", fields.length ? "Tjekker kortlag …" : "Find jorden ovenfor for at se, om den passer"]; }
   const GROUPS = ["Dyrk jorden – søges hvert år","Græs, dyr og natur","Tag jord ud af produktion","Når du starter op"];
   const GROUP_INFO = {"Dyrk jorden – søges hvert år":"Støtte, mens du dyrker eller holder jorden – fx med grøntsager, frugt, korn eller græs.",
     "Græs, dyr og natur":"For græs og natur, der afgræsses eller slås.",
@@ -1125,16 +1171,26 @@ function renderOptions(){
     pleje:sum(r=>Math.max(fl(r).cPleje||0, fl(r).cPlejeOld||0)>=IN), pe:sum(r=>Math.max(fl(r).cPe||0, fl(r).cPe26||0)>=IN),
     ekst:assumptions().brakEkst ? sum(r=>cat(r)==="brak") : 0};
   let last = "";
-  box.innerHTML = `<p class="status">De valgte marker: ${ha1(tot)} ha · ${ha1(farm)} ha med grundbetaling · ${ha1(grass)} ha græs · ${ha1(natHa)} ha natur · ${ha1(lav)} ha lavbund${owned?"":" · forpagtet"}</p>` +
-    (noGb>0.05 ? `<p class="callout" style="margin:0">${ha1(noGb)} ha er anmeldt uden grundbetaling i dag (fx frugt, natur eller arealer, der ikke er støtteberettigede). Den jord regner vi ikke med i ordningerne nedenfor – der er som regel en grund til, at den ikke får støtte.</p>` : "") +
+  const ctl = id => {
+    if(id==="oko") return `<div class="ctl"><label>Drift <select id="pOrg"><option value="conv"${PLAN.org==="conv"?" selected":""}>Lægger om til økologi</option><option value="org"${PLAN.org==="org"?" selected":""}>Allerede økologisk</option></select></label>
+      <label class="chk"><input type="checkbox" id="pLowN"${PLAN.lowN?" checked":""}> Lav gødskning: højst 65 kg kvælstof pr. ha i snit</label></div>`;
+    if(id==="etab") return `<div class="ctl"><label>Forventet arbejde <select id="pHours"><option value="full"${PLAN.hours==="full"?" selected":""}>Fuld tid (mindst 1.665 timer/år)</option><option value="part"${PLAN.hours==="part"?" selected":""}>Deltid (830–1.665 timer/år)</option></select></label>
+      <p class="small muted" style="margin:0">Kræver, at du er under 41 år og har relevant uddannelse eller erfaring.</p></div>`;
+    return "";
+  };
+  box.innerHTML = (F.length ? `<p class="status">De valgte marker: ${ha1(tot)} ha · ${ha1(farm)} ha med grundbetaling · ${ha1(grass)} ha græs · ${ha1(natHa)} ha natur · ${ha1(lav)} ha lavbund${owned?"":" · forpagtet"}</p>` : "") +
+    (noGb>0.05 ? `<p class="callout" style="margin:0">${ha1(noGb)} ha er anmeldt uden grundbetaling i dag (fx frugt, natur eller arealer, der ikke er støtteberettigede). Den jord regner vi ikke med – der er som regel en grund til, at den ikke får støtte.</p>` : "") +
     '<div class="opts">' + opts.map(o=>{
       const t = o.grp!==last ? `<div class="grp"><h3>${esc(o.grp)}</h3><p class="small muted">${esc(GROUP_INFO[o.grp])}</p></div>` : ""; last = o.grp;
-      const now = o.nowK && nowHa[o.nowK] > 0.05 ? `<span class="chip now">Tilmeldt i dag: ${ha1(nowHa[o.nowK])} ha</span>` : "";
-      return t + `<div class="opt${now?" isnow":""}"><div class="top"><h4>${esc(o.n)}</h4><span class="amt">${o.amt}</span></div>
-      <div class="chips"><span class="chip">Indsats: ${esc(o.eff)}</span><span class="chip">${esc(o.commit)}</span>${now}</div>
+      const now = o.nowK && nowHa[o.nowK] > 0.05 ? `<span class="chip now">Søges i dag: ${ha1(nowHa[o.nowK])} ha</span>` : "";
+      const on = !!PLAN.sel[o.id];
+      const pick = o.id==="andre" ? "" : `<label class="pick"><input type="checkbox" class="selp" data-id="${o.id}"${on?" checked":""}> Med i mit forslag</label>`;
+      return t + `<div class="opt${on?" on":""}${now?" isnow":""}"><div class="top"><h4>${esc(o.n)}</h4>${o.amt?`<span class="amt">${o.amt}</span>`:""}</div>
+      <div class="chips">${now}<span class="chip">Indsats: ${esc(o.eff)}</span><span class="chip">${esc(o.commit)}</span></div>
       <div>${esc(o.what)} <span class="small muted">${esc(o.sub)}</span></div>
       <div class="work"><b>Det kræver:</b> ${esc(o.work)}</div>
       <div class="fit ${o.fit[0]}">${o.fit[0]==="ok"?"✓":o.fit[0]==="no"?"✗":"?"} ${esc(o.fit[1])}</div>
+      ${pick}${on?ctl(o.id):""}
       <details><summary>Krav og vejledning</summary><ul>${o.req.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p style="margin:6px 0 0"><a href="${o.src}" target="_blank" rel="noopener">Læs den officielle vejledning</a></p></details></div>`;}).join("") + "</div>";
 }
 
@@ -1158,7 +1214,7 @@ const TAG_HELP = [
   ["Procent","","Hvor stor en del af marken, der ligger i området. Mindst 50 % tæller normalt som “i området”."],
 ];
 function renderLegend(){ const el = $("tagLegend"); if(el) el.innerHTML = TAG_HELP.map(([t,c,d])=>`<dt><span class="tag ${c}">${esc(t)}</span></dt><dd>${esc(d)}</dd>`).join(""); }
-function render(){ renderTable(); summary(); renderDetail(); renderVpp(); renderOptions(); renderPlan(); }
+function render(){ syncPlan(); renderTable(); summary(); renderDetail(); renderVpp(); renderOptions(); renderPlan(); }
 function renderTable(){
   const tb = $("rows");
   if(!fields.length){ tb.innerHTML = '<tr><td colspan="8" class="status">Ingen marker valgt endnu.</td></tr>'; return; }
@@ -1204,7 +1260,7 @@ function todayTable(){
   return `<h3>Det søges der støtte til i 2026</h3><div class="ledger">` +
     order.map(k=>{ const x = agg.get(k); return line(`${TODAY_NAMES[k]}<span class="why">${ha1(x.ha)} ha</span>`, x.v ? kr(x.v) : "beløb ukendt"); }).join("") +
     line("I alt pr. år (skøn)", kr(tot), "sum") + `</div>
-    <p class="small muted" style="margin:6px 0 0">Ud fra offentlige kort over, hvad markerne er tilmeldt. Se hver mark for sig i <a href="#fieldsPanel">5</a>, eller klik på en mark på kortet.</p>`;
+    <p class="small muted" style="margin:6px 0 0">Ud fra offentlige kort over, hvad markerne er tilmeldt. Se hver mark for sig i <a href="#fieldsPanel">4</a>, eller klik på en mark på kortet.</p>`;
 }
 function renderDetail(){
   const r = fields.find(f=>f.key===selected), el = $("detail");
@@ -1245,6 +1301,15 @@ $("detail").addEventListener("change",e=>{
 $("rows").addEventListener("click",e=>{ const tr=e.target.closest("tr[data-k]"); if(!tr) return; if(e.target.classList.contains("inc")) toggle(tr.dataset.k); else select(tr.dataset.k); });
 $("assume").addEventListener("input",render);
 $("pform").addEventListener("input",e=>{ if(e.target.type==="number") planTouched = true; renderPlan(); });
+$("opts").addEventListener("change",e=>{
+  const t = e.target;
+  if(t.classList.contains("selp")){ PLAN.sel[t.dataset.id] = t.checked; selTouched = true; }
+  else if(t.id==="pOrg") PLAN.org = t.value;
+  else if(t.id==="pLowN") PLAN.lowN = t.checked;
+  else if(t.id==="pHours") PLAN.hours = t.value;
+  else return;
+  renderOptions(); renderPlan();
+});
 // ---------- address suggestions while typing ----------
 const qIn = $("q"), sugg = $("sugg");
 let suggSeq = 0, suggTimer = 0, suggItems = [], suggActive = -1;
