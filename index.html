@@ -72,6 +72,11 @@ button:disabled{opacity:.5;cursor:wait}
 .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
 @media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
 .grid>section{align-self:stretch}
+.flabel{background:rgba(255,255,255,.92);border:0;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.25);padding:1px 6px;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--ink);white-space:nowrap}
+.flabel::before{display:none}
+.flabel.sel{background:var(--carrot);color:#fff}
+.flabel.off{opacity:.55}
+#map.nolabels .flabel{display:none}
 #map{height:520px;border-radius:10px;border:1px solid var(--line);background:#cfd8cf}
 .leaflet-container{font-family:var(--body)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--muted)}
@@ -441,10 +446,28 @@ if(CFG.tiles) overlays.lyrMarker.addTo(map); else $("lyrMarker").checked = false
 for(const id in overlays){ $(id).addEventListener("change",e=> e.target.checked ? overlays[id].addTo(map) : map.removeLayer(overlays[id])); }
 
 const renderer = L.svg({padding:.5});
+// Field numbers: hidden when zoomed far out, and on fields too small on screen to hold the label
+// (zoom in, or pick the field, to see it).
+function labelZoom(){
+  $("map").classList.toggle("nolabels", map.getZoom() < 14);
+  if(typeof fieldLayer === "undefined") return;
+  fieldLayer.eachLayer(l=>{
+    const t = l.getTooltip && l.getTooltip(), el = t && t.getElement(); if(!el) return;
+    const b = l.getBounds(), a = map.latLngToContainerPoint(b.getNorthWest()), z = map.latLngToContainerPoint(b.getSouthEast());
+    const fits = (z.x-a.x) >= el.offsetWidth + 6 && (z.y-a.y) >= el.offsetHeight + 4;
+    el.style.visibility = fits || l.feature.properties._sel ? "" : "hidden";
+  });
+}
+map.on("zoomend", labelZoom);
 const fieldLayer = L.geoJSON(null,{renderer,
   style:f=>({color: f.properties._sel ? "#e8743b" : "#ffffff", weight: f.properties._sel ? 3 : 1.5, dashArray: f.properties._free ? "4 3" : null,
     fillColor: f.properties._off ? "#8a948c" : f.properties._free ? "#e8743b" : "#1f7a4d", fillOpacity: f.properties._off ? .08 : .35}),
-  onEachFeature:(f,l)=>l.on("click",e=>{ L.DomEvent.stopPropagation(e); toggle(f.properties._key); })
+  onEachFeature:(f,l)=>{
+    l.on("click",e=>{ L.DomEvent.stopPropagation(e); toggle(f.properties._key); });
+    // The field number, as in the table, so it is clear which field is which.
+    const n = f.properties._free ? "Ikke anm." : (f.properties.Marknr || "");
+    if(n) l.bindTooltip(esc(n), {permanent:true, direction:"center", className:"flabel"+(f.properties._sel?" sel":"")+(f.properties._off?" off":""), interactive:false});
+  }
 }).addTo(map);
 
 // ---------- state ----------
@@ -1209,6 +1232,7 @@ function select(key){
 function redrawMap(){
   fieldLayer.clearLayers();
   fieldLayer.addData({type:"FeatureCollection",features:fields.map(r=>({...r.feat,properties:{...r.feat.properties,_key:r.key,_sel:r.key===selected,_off:skipped.has(r.key)}}))});
+  labelZoom();
 }
 
 // ---------- events ----------
