@@ -92,11 +92,18 @@ export default {
     try { query = JSON.parse(text).query; } catch { return reply(400, "Ugyldig forespørgsel"); }
     if (!allowed(reg, query)) return reply(400, "Forespørgslen er ikke tilladt");
 
-    const upstream = await fetch(`https://graphql.datafordeler.dk/${reg}/v2?apikey=${encodeURIComponent(env.DF_KEY)}`, {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({query}),
-    });
+    let upstream;
+    try {
+      upstream = await fetch(`https://graphql.datafordeler.dk/${reg}/v2?apikey=${encodeURIComponent(env.DF_KEY)}`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({query}),
+        signal: AbortSignal.timeout(20000),
+      });
+    } catch {
+      // Without this, a failed upstream call ends as an error page with no CORS headers ("Failed to fetch").
+      return reply(504, "Datafordeleren svarer ikke lige nu – prøv igen om lidt");
+    }
     // Pass on the data, but never upstream error text (it could echo the request URL with the key).
     if (!upstream.ok) return reply(upstream.status === 429 ? 429 : 502, "Datafordeleren svarede " + upstream.status);
     return new Response(await upstream.text(), {status: 200, headers: {...cors, "Content-Type": "application/json", "Cache-Control": "no-store"}});
